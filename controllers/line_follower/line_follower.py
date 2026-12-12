@@ -114,8 +114,13 @@ def source_hash() -> str:
     digest = hashlib.sha256()
     for name in ("line_follower.py", "perception.py", "control.py", "track.py",
                  "params.py", "logger.py", "report.py", "calibration.py",
-                 "yolo_perception.py"):
-        digest.update((HERE / name).read_bytes())
+                 "yolo_perception.py", "viewer.py"):
+        path = HERE / name
+        if path.is_file():
+            digest.update(path.read_bytes())
+    root_config = HERE.parents[1] / "config.py"
+    if root_config.is_file():
+        digest.update(root_config.read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -267,7 +272,7 @@ def main(argv):
     camera_meta = {
         "mount": [float(v) for v in cam["mount"]],
         "pitch_deg": float(cam["pitch_deg"]),
-        "roll_deg": math.degrees(math.atan2(cam["rot"][1, 1], cam["rot"][2, 1])),
+        "roll_deg": math.degrees(math.atan2(cam["rot"][1, 0], cam["rot"][2, 0])),
         "yaw_deg": math.degrees(math.atan2(cam["forward"][2], cam["forward"][0])),
         "reading": cam["reading"],
         "mount_error_m": float(cam["mount_error_m"]),

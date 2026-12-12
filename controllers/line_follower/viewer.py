@@ -28,6 +28,9 @@ class LiveViewer:
     def __init__(self, frame_size: tuple[int, int], config: dict):
         self.width, self.height = int(frame_size[0]), int(frame_size[1])
         self.cfg = config
+        # cv2.waitKey reports one byte; ignore malformed multi-character keys.
+        self.key_quit = str(config.get("key_quit", "q"))[:1].lower() or "q"
+        self.key_snapshot = str(config.get("key_snapshot", "s"))[:1].lower() or "s"
         self._fps = 0.0
         self._enabled = True
         self._warned = False
@@ -41,9 +44,9 @@ class LiveViewer:
             canvas = self._compose(frame_bgr, result, camera_meta, timing)
             cv2.imshow(self.cfg["window_name"], canvas)
             key = cv2.waitKey(1) & 0xFF
-            if key == 27 or key == ord(self.cfg["key_quit"]):
+            if key == 27 or key == ord(self.key_quit):
                 return True
-            if key == ord(self.cfg["key_snapshot"]):
+            if key == ord(self.key_snapshot):
                 self._snapshot(canvas)
             return False
         except Exception as exc:                      # GUI must never kill the drive
@@ -54,9 +57,7 @@ class LiveViewer:
             return False
 
     def close(self) -> None:
-        """Destroy the window; safe to call when the viewer was never shown."""
-        if not self._enabled:
-            return
+        """Destroy the window; safe to call even after a mid-run GUI failure."""
         try:
             cv2.destroyAllWindows()
         except Exception:
@@ -118,7 +119,7 @@ class LiveViewer:
             f"mount x/y/z {mount[0]:+.3f} {mount[1]:+.3f} {mount[2]:+.3f} m",
             f"pitch {camera_meta.get('pitch_deg', 0.0):+.2f} deg"
             f"   roll {camera_meta.get('roll_deg', 0.0):+.2f} deg",
-            f"yaw {camera_meta.get('yaw_deg', 0.0):+.2f} deg"
+            f"cam yaw {camera_meta.get('yaw_deg', 0.0):+.2f} deg"
             f"   reading {camera_meta.get('reading', '?')}",
             f"mount error {camera_meta.get('mount_error_m', 0.0) * 1000:.2f} mm",
             f"source: calibration.measure",

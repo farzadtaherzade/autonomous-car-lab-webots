@@ -13,7 +13,6 @@ that a run never recorded is reported as "not recorded" rather than fabricated.
 from __future__ import annotations
 
 import json
-from array import array
 from collections import defaultdict
 from pathlib import Path
 
@@ -136,7 +135,7 @@ def _breakdown(records: dict[str, list], course_length: float | None = None,
 def collect(run_dir: Path) -> dict:
     """Stream a run's frames.jsonl and compute all report metrics."""
     run_dir = Path(run_dir)
-    records: dict[str, array | list] = {}
+    records: dict[str, list] = {}
     path = run_dir / "frames.jsonl"
     if not path.is_file():
         raise SystemExit(f"no frames.jsonl in {run_dir}")
@@ -144,12 +143,11 @@ def collect(run_dir: Path) -> dict:
         for key, value in record.items():
             column = records.get(key)
             if column is None:
-                column = array("d") if isinstance(value, (int, float)) else list()
+                column = []
                 records[key] = column
-            if isinstance(value, (int, float)) and isinstance(column, array):
-                column.append(float(value))
-            else:
-                column.append(None)
+            # Keep every value as-is; _values() drops None and non-finite entries.
+            # Mixing numeric and missing values used to raise TypeError here.
+            column.append(value)
 
     meta = _read_meta(run_dir)
     notes = _read_notes(run_dir)
@@ -214,8 +212,8 @@ def collect(run_dir: Path) -> dict:
             "control_period_ms": _stats(period),
             "control_hz": round(1000.0 / float(np.mean(period)), 2)
             if period is not None and np.mean(period) > 0 else None,
-            "vision_fps": round(1000.0 / float(np.mean(period)), 2)
-            if period is not None and np.mean(period) > 0 else None,
+            "vision_fps": round(1000.0 / float(np.mean(vision)), 2)
+            if vision is not None and np.mean(vision) > 0 else None,
         },
         "memory": memory,
         "detection": {
@@ -283,7 +281,7 @@ def render(metrics: dict) -> str:
         f"- commanded: {_fmt_stat(speed['commanded_mps'], ' m/s')}",
         f"- vision latency: {_fmt_stat(speed['vision_ms'], ' ms')}",
         f"- control period: {_fmt_stat(speed['control_period_ms'], ' ms')} · "
-        f"control rate: {speed['control_hz']} Hz",
+        f"control rate: {speed['control_hz']} Hz · vision rate: {speed['vision_fps']} fps",
         "",
         "## Memory", "",
         f"- process RSS: {_fmt_stat(mem['rss_mb'], ' MB')}",

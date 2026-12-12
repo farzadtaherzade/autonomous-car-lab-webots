@@ -79,9 +79,15 @@ def get_bool(key: str, default: bool) -> bool:
 
 
 def get_tuple(key: str, default) -> tuple[float, ...]:
-    """Return a comma-separated tuple of floats, e.g. ``0.15,0.10,0.0``."""
+    """Return a comma-separated tuple of floats, e.g. ``0.15,0.10,0.0``.
+
+    When the key is missing we serialise ``default`` into the same text form so
+    an older .env still yields the default values instead of an empty tuple.
+    """
+    fallback = ",".join(str(float(value)) for value in default)
     try:
-        return tuple(float(part.strip()) for part in _raw(key, "").split(",") if part.strip())
+        return tuple(float(part.strip()) for part in _raw(key, fallback).split(",")
+                     if part.strip())
     except ValueError:
         return tuple(default)
 

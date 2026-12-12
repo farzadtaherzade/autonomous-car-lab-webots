@@ -1,192 +1,180 @@
 # Autonomous Car Lab — Webots line follower
 
-Target simulator: Webots R2027a. The car follows a 45 mm black centreline with a
-single forward camera and a pure-pursuit controller, and logs every frame so a
-run can be audited afterwards.
+[🇮🇷 Persian README](README_FA.md) · [Persian step-by-step guide](docs/GUIDE_FA.md)
 
-**Persian guide:** [`docs/GUIDE_FA.md`](docs/GUIDE_FA.md) explains every step,
-the camera-mount root cause in detail, the code written, and the measured results.
+A Webots R2027a controller that follows a 45 mm black centreline with one
+forward camera and pure pursuit. Every frame is logged, so a run can be audited
+with measured speed, memory, detection and tracking numbers.
 
-**Configuration:** every behaviour-affecting value lives in `.env` (copy of
-`.env.example`); real environment variables override it. `config.py` reads it
-with the standard library only, so no new dependency is required.
+The map is an **open 15.36 m course**: reaching the end counts as one pass, then
+the Supervisor resets the car. It is not a closed loop.
 
-## Live camera viewer (optional)
+## 1. Requirements
 
-Add `--viewer` to `LINE_FOLLOWER_ARGS` (or set `VIEW_ENABLED=true` in `.env`)
-to open an OpenCV window titled **Autonomous Car - Vision Lab** while Webots
-runs. Left panel: the camera with tracking text and the fitted-line marker;
-right panel: the detected line in white on black. The overlay shows the error,
-curvature, latency, processing FPS, fit a/b/c, confidence, coverage, residual,
-YOLO detection details and the measured camera mount/pitch/roll/yaw. Press
-`q` or `ESC` to stop, `s` to save a PNG into `VIEW_SNAPSHOT_DIR`. It is off by
-default, so headless runs and logs are unchanged. All colours, positions and
-thresholds live under `VIEW_*` in `.env.example`.
-
-Use a real-time Webots GUI run (`--mode=realtime`) for the window; OpenCV GUI
-calls are not reliable in `--batch` mode. If the GUI is unavailable the viewer
-disables itself with a warning rather than stopping the car.
-
-## What is in here
-
-| Path | What it is |
-| --- | --- |
-| `tools/build_world.py` | Generator for the world and the centreline metadata. The map is data: nine authored segments, the road/line decals, the two obstacles, the car and its camera mount all come from constants at the top of the file. |
-| `worlds/test_track.wbt` | The generated world (regenerate with `python tools/build_world.py`). |
-| `worlds/test_track.path.json` | Same map, as data: centreline polyline, start pose, road/line widths, vehicle and camera geometry. The controller reads this. |
-| `controllers/line_follower/` | The driver: `perception.py` (bird's-eye warp + per-frame 3-component line model), `yolo_perception.py` (YOLO mask -> the same fit), `control.py` (pure pursuit, confidence-gated speed), `track.py` (ground-truth projection), `logger.py` (JSONL + summary), `report.py` (post-run metrics), `calibration.py` (camera mount), `params.py` (every tunable number). |
-| `controllers/line_follower/models/` | Trained YOLO segmentation weights and their `training.json` provenance. |
-| `tools/make_synth_data.py` | Renders labelled camera views from the world geometry (line / road / obstacle masks) into `datasets/line_synth/`. |
-| `tools/train_yolo.py` | Trains `yolov8n-seg` on that dataset and reports mask mAP. |
-| `tools/check_live_frames.py` | Sim-to-real gate: scores the trained model on captured simulator frames. |
-| `tools/run_report.py` | Writes `report.md` / `report.json` for a run, or backfills all runs with `--all`. |
-| `tools/verify_perception.py` | Offline check of the perception + control pipeline against scenes whose answer is known. Runs without Webots; `--detector yolo` tests the YOLO backend. |
-| `controllers/camera_probe*` | Development probes that just dump camera frames. Not used by the driver. |
-
-## Quick start
-
-```bash
-.venv/Scripts/python.exe tools/build_world.py          # regenerate the world
-.venv/Scripts/python.exe tools/verify_perception.py    # offline pipeline check
-```
-
-Use the venv interpreter for every tool: the `python` on PATH is a different
-install without numpy. Then open `worlds/test_track.wbt` in Webots and press
-Play. The controller writes `logs/<timestamp>_test_track.path/` with
-`frames.jsonl`, `summary.md`, `run.json`, `report.md` and `report.json`.
-
-Headless (Webots renders robot cameras only with a real GL context, so the
-simulation must run in real time, not in `--mode=fast`):
-
-```bash
-mkdir -p logs/probe
-PATH="$PWD/.venv/Scripts:/c/Program Files/Webots/msys64/ucrt64/bin:$PATH" \
-  webots.exe --mode=realtime worlds/test_track.wbt
-```
-
-Useful controller switches, via `LINE_FOLLOWER_ARGS`:
-
-```
---max-steps N     stop and write the summary after N control steps
---capture-frame P write the first camera frame to a PPM file
---debug-frames    write annotated bird's-eye PNGs every N steps
---tag NAME        suffix for the log directory
---detector NAME   classical (default) or yolo
---model PATH      YOLO weights (default controllers/line_follower/models/line_yolov8n_seg.pt)
---capture-poses D save seeded camera poses into D and stop
-```
-
-## Line detection with YOLO
-
-The default `--detector classical` path is unchanged. The YOLO path replaces
-only the recognition step: a `yolov8n-seg` mask of the centreline is warped into
-the same bird's-eye grid, and the existing centre-point fit and pure-pursuit
-controller do the rest.
-
-One-time setup (CUDA torch is a large download; a CPU-only torch also works but
-inference drops the control loop to a few Hz):
+- Webots R2027a.
+- Python 3.11 virtual environment in `.venv` (already present locally; not in Git).
+- Dependencies from `requirements.txt`. The `python` on PATH is a different
+  install without numpy — always use `.venv/Scripts/python.exe`.
 
 ```bash
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-.venv/Scripts/python.exe tools/make_synth_data.py
-.venv/Scripts/python.exe tools/train_yolo.py
-.venv/Scripts/python.exe tools/verify_perception.py --detector yolo
+# or: .venv/Scripts/python.exe -m pip install -r requirements.txt
 ```
 
-Before driving on YOLO, check that the model transfers to the real renderer:
+## 2. Quick start
 
 ```bash
-LINE_FOLLOWER_ARGS="--capture-poses logs/probe/poses --detector yolo" \
+.venv/Scripts/python.exe tools/build_world.py          # regenerate world + path JSON
+.venv/Scripts/python.exe tools/verify_perception.py    # offline pipeline check
+```
+
+Open `worlds/test_track.wbt` in Webots and press Play. Logs are written to
+`logs/<timestamp>_test_track.path/` with `frames.jsonl`, `summary.md`,
+`run.json`, `report.md` and `report.json`.
+
+For a headless run, `webotsw.exe --mode=fast --batch` is the reliable form on
+this machine:
+
+```bash
+LINE_FOLLOWER_ARGS="--max-steps 6000 --detector yolo --tag demo" \
 PATH="$PWD/.venv/Scripts:/c/Program Files/Webots/msys64/ucrt64/bin:$PATH" \
-  webots.exe --mode=realtime worlds/test_track.wbt
+  "/c/Program Files/Webots/msys64/ucrt64/bin/webotsw.exe" \
+  --mode=fast --batch worlds/test_track.wbt
+```
+
+Webots sometimes stays alive after the controller finishes in `--batch` mode;
+the report files are already written when that happens.
+
+## 3. Configuration
+
+Copy `.env.example` to `.env` and edit values there. Real environment variables
+override the file. `config.py` parses it with the standard library only.
+
+| Group | Examples |
+| --- | --- |
+| `PATH_*` | world, path JSON, dataset, weights, log root, Webots executable |
+| `CAM_*`, `VEH_*`, `BEV_*` | camera mount/FOV, track width, bird's-eye grid |
+| `SEG_*`, `FIT_*`, `CTRL_*` | line model, robust fit, pure-pursuit gains |
+| `YOLO_*`, `LOG_*`, `REPORT_*` | detector settings, logging cadence, metrics |
+| `SIM_*`, `GATE_*`, `VERIFY_*`, `WORLD_*` | run defaults, sim-to-real gate, world scalars |
+| `VIEW_*` | live camera window (colours, positions, keys, snapshot path) |
+
+`config.txt` is the original hand-written map note; the source of truth is
+`tools/build_world.py` plus `.env`. There are no secrets in `.env.example`, and
+the real `.env` is ignored by Git.
+
+## 4. Controller switches
+
+Set these in `LINE_FOLLOWER_ARGS` (Webots does not pass controller arguments
+directly):
+
+| Switch | Effect |
+| --- | --- |
+| `--max-steps N` | stop after N control steps and write the report |
+| `--detector classical\|yolo` | choose the recognition backend (default `classical`) |
+| `--model PATH` | YOLO segmentation weights |
+| `--viewer` | open the live camera/tracking window (off by default) |
+| `--debug-frames` | save annotated bird's-eye PNGs every N steps |
+| `--capture-frame P` | write one camera frame to a PPM file |
+| `--capture-at-step N` | let the renderer settle N steps before capturing |
+| `--capture-only` | stop after writing the captured frame |
+| `--capture-poses DIR` | save 40 seeded poses into DIR and stop |
+| `--no-reset` | do not teleport back to the start at the end |
+| `--tag NAME` | suffix for the log directory |
+| `--path-json PATH` | override the centreline metadata file |
+
+## 5. Live camera viewer
+
+`--viewer` (or `VIEW_ENABLED=true`) opens **Autonomous Car - Vision Lab**:
+raw camera on the left with tracking text, detected line in white on black on
+the right. The overlay shows error, curvature, latency, processing FPS, fit
+coefficients, confidence, coverage, YOLO details and measured camera pose.
+Press `q`/`ESC` to stop, `s` to save a PNG to `VIEW_SNAPSHOT_DIR`.
+
+Use a real-time Webots GUI run (`--mode=realtime`) for the window; OpenCV GUI
+calls are unreliable in `--batch`. If the GUI is unavailable the viewer
+disables itself with a warning instead of stopping the car. All positions and
+colours are `VIEW_*` keys.
+
+## 6. How detection works
+
+Both backends output the same structure, so control and logging do not change:
+
+1. Camera pixels → bird's-eye grid built from the measured mount and FOV.
+2. Three-component model (line/road/floor) → per-row weighted centre points, or
+   a YOLO centreline mask warped into the same grid.
+3. Robust quadratic fit `x = a·d² + b·d + c` → confidence from coverage and fit quality.
+4. Pure pursuit converts curvature and lateral error into wheel speeds; low
+   confidence smoothly reduces speed instead of switching behaviours.
+
+A Webots camera looks along its local **+X**, not −Z. The mount uses 40° pitch
+and 270° roll about the optical axis, and `calibration.CAMERA_AXES` maps the
+image axes into the (right, up, backward) frame the bird's-eye code expects.
+Regenerate the world after changing any camera constant.
+
+## 7. Verification and results
+
+```bash
+.venv/Scripts/python.exe tools/verify_perception.py
+.venv/Scripts/python.exe tools/verify_perception.py --detector yolo
 .venv/Scripts/python.exe tools/check_live_frames.py logs/probe/poses
 ```
 
-The gate must report at least 90% detection and a median lateral difference
-below 20 mm from the classical fit on the same frames. Then drive normally
-with `--detector yolo` in `LINE_FOLLOWER_ARGS`.
+Both offline suites pass all five cases. The live-frame gate checks detection
+rate (≥90%), median lateral difference (<20 mm) and valid-frame fraction;
+it does **not** threshold IoU. Recorded results:
 
-## Verified results (2026-12-11)
+| Check | Result |
+| --- | --- |
+| Camera fix | confidence ≈0.999, ≈5 mm RMS on a short run |
+| Trained model | `yolov8n-seg`, 30 epochs, imgsz 320; mask mAP50 0.978 / mAP50-95 0.893 |
+| Live-frame gate | 40 poses, 100% detection, median 9.1 mm difference from classical |
+| Before map fix | 459–466 mm RMS, 0 passes, 1 excursion — orange obstacle blocked segment 5 |
+| **After map fix** | **2 passes, 0 excursions, 100% detection, 38.6 mm RMS** |
 
-* Camera mount fixed: mean confidence 0.999 and 5 mm tracking error with the
-  classical detector; a captured frame shows the line up the middle.
-* YOLO model: `yolov8n-seg`, 30 epochs on 1200 synthetic views, mask mAP50
-  0.978 / mAP50-95 0.893. Offline suite passes all five cases.
-* Live-frame gate: 40 poses, 100% detection, median lateral difference 9.1 mm,
-  34 ms p95 inference on the GTX 1660.
-* Headless YOLO drive: 3199 steps, detector rate 78.4% overall (100% on the
-  first five course segments), RMS cross-track 459 mm, inference p95 25 ms.
-  The classical detector on the same course scores 466 mm RMS with 0 passes
-  and one excursion: both lose the line at the orange obstacle on segment 5.
-  Completing a full lap would need obstacle avoidance, which is out of scope.
+The map fix moved the orange obstacle from `(0.225, 1.332)` to `(0.20, 1.65)`,
+just outside the road edge; the car now completes the open course. The earlier
+failure was recorded in `logs/20261211T163302Z_yolo/` and
+`logs/20261211T164821Z_classical_long/`, which are local-only artifacts.
 
-## Post-run report
+The shipped weights were trained with `--epochs 30 --imgsz 320`; the defaults in
+`params.TRAIN` are 60/640, so pass those flags when reproducing the model.
 
-Every run writes `report.md` and `report.json` next to `summary.md`. The report
-streams `frames.jsonl` and records measured speed (Supervisor pose deltas),
-commanded speed, control rate, process RSS / GPU peak memory, YOLO inference
-latency and detection rate, fit residual and coverage, cross-track error, and
-per-pass / per-segment breakdowns. Metrics a run did not record are labelled
-"not recorded" rather than guessed. Older runs can be backfilled with:
+## 8. Post-run report
+
+`report.md` and `report.json` are written at the end of every run. They contain
+measured speed from Supervisor pose deltas, commanded speed, control rate,
+vision rate, process RSS and GPU peak memory, YOLO latency and detection rate,
+fit residual/coverage, cross-track error, and per-segment breakdowns. Missing
+metrics are labelled "not recorded", never guessed. Backfill older runs with:
 
 ```bash
 .venv/Scripts/python.exe tools/run_report.py --all
 ```
 
-## What is verified
+## 9. Project layout
 
-* **World and vehicle.** The generated world loads cleanly, the wheel joints
-  drive the car along its heading (positive motor velocity forward), the front
-  skid keeps the body level, and the car tracks the first straight without
-  drifting.
-* **Perception and control, offline.** `tools/verify_perception.py` renders the
-  road and centreline by ray-casting a ground plane, runs the real pipeline on
-  it, and compares the recovered curvature and lateral offsets with the truth:
+| Path | Purpose |
+| --- | --- |
+| `tools/build_world.py` | World/centreline generator; map tables and geometry constants. |
+| `worlds/test_track.wbt`, `worlds/test_track.path.json` | Generated world and the same map as data for the controller. |
+| `controllers/line_follower/` | Driver: perception, YOLO adapter, control, track, calibration, logger, report, viewer, params. |
+| `controllers/line_follower/models/` | Trained segmentation weights and `training.json`. |
+| `config.py`, `.env.example` | Dependency-free configuration loader and documented defaults. |
+| `tools/make_synth_data.py`, `tools/train_yolo.py` | Dataset renderer and YOLO training. |
+| `tools/verify_perception.py`, `tools/check_live_frames.py` | Offline suite and sim-to-real gate. |
+| `tools/run_report.py` | Report backfill tool. |
+| `controllers/camera_probe*` | Development probes; not used by the driver. |
+| `docs/GUIDE_FA.md` | Detailed Persian explanation of every step and the camera fix. |
+| `graphify-out/` | Final knowledge-graph HTML/JSON/report (generated snapshot). |
 
-  ```
-  case                     a_t a_fit   e@300   e@550   resid  conf   omega
-  straight, centred       0.00 -0.02   -2.4mm   -1.5mm    1.0mm  1.00    0.03
-  straight, 60 mm right   0.00  0.02   -1.9mm   -2.2mm    0.9mm  1.00   -0.67
-  curving right           0.50  0.50   -1.1mm   -0.6mm    1.1mm  1.00   -0.65
-  curving left           -0.40 -0.39   -0.6mm   -0.9mm    1.2mm  1.00    0.88
-  no line on the road        -  0.01       -       -    1.7mm  0.01    0.00
-  ```
+## 10. Design notes and limits
 
-  Sub-millimetre to 2 mm error on the curve, and a confidence of 0.01 when the
-  line is absent, which is what gates the speed down.
-
-## Verified: the live camera loop
-
-Earlier runs drove blind (`conf 0.00` on every frame while the ground truth was
-on the line). The cause was the camera mount, not the perception pipeline:
-`build_world.py::camera_rotation()` assumed a Webots Camera looks along its
-local **-Z**, but it looks along local **+X** (compare the unrotated Camera in
-Webots' stock `projects/samples/devices/worlds/camera.wbt`, which is offset
-forward along the robot's +X). The old mount therefore looked sideways.
-
-The mount now tilts local +X forward/down by 40° and rolls 270° about the
-optical axis so the image arrives upright. `calibration.CAMERA_AXES` maps the
-Webots image axes (right = local -Y, up = local +Z) into the OpenGL-style
-(right, up, backward) frame `Birdseye` expects. A captured frame shows the road
-filling the lower two thirds with the line up the middle, and the classical
-pipeline reports mean confidence above 0.99 with a few millimetres of tracking
-error. Regenerate the world after changing any camera constant:
-
-```bash
-.venv/Scripts/python.exe tools/build_world.py
-```
-
-## Design notes
-
-* **Nothing branches on image content.** Pixels become a 3-component mixture
-  (line / road / floor) refitted every frame, the mixture becomes a probability
-  map, probabilities become per-row weighted centre points, and those become a
-  robust quadratic. A row with no evidence carries ~zero weight instead of being
-  skipped, so losing the line lowers confidence smoothly instead of switching
-  behaviour.
-* **Geometry, not estimation.** The bird's-eye grid is built from the camera
-  intrinsics and extrinsics, so the runtime cost is a bilinear gather and there
-  is no homography to drift.
-* **Ground truth in the logs.** The supervisor records the true pose and the
-  true lateral error next to the perception's estimate, which is what made the
-  camera problem visible rather than silently plausible.
+- Nothing branches on raw image content: uncertainty lowers confidence and speed
+  smoothly.
+- Ground truth (true pose and lateral error) is logged next to the estimate;
+  that is what exposed the old camera bug.
+- Obstacle avoidance is still out of scope: the car passes the moved obstacle
+  because it sits off the racing line, not because it detects or avoids it.
+- `graphify-out/GRAPH_REPORT.md` is a pre-fix snapshot and describes old runs;
+  rebuild it if you need an up-to-date knowledge graph.
