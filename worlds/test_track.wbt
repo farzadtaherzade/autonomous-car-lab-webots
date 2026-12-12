@@ -1,0 +1,695 @@
+#VRML_SIM R2027a utf8
+
+WorldInfo {
+  basicTimeStep 16
+  coordinateSystem "NUE"
+  contactProperties [
+    ContactProperties { material1 "road" material2 "wheel"
+      coulombFriction [ 1.5 ]
+    }
+    ContactProperties { material1 "road" material2 "body"
+      coulombFriction [ 0.05 ]
+    }
+    ContactProperties { material1 "road" material2 "obstacle"
+      coulombFriction [ 0.8 ]
+    }
+  ]
+}
+Viewpoint {
+  fieldOfView 0.9
+  orientation -0.7448335953296001 0.6412159602084481 0.1845670816866848 2.543073928436144
+  position 1.06384707305162 13.2849259019914 14.025676514940514
+}
+Background {
+  skyColor [ 0.22 0.26 0.33 ]
+}
+DirectionalLight {
+  direction -0.3 -1 -0.4
+  intensity 1.4
+  ambientIntensity 0.55
+  castShadows FALSE
+}
+Solid {
+  translation 0 -0.025 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.94 0.94 0.94
+        roughness 1
+      }
+      geometry Box {
+        size 8 0.05 6
+      }
+    }
+  ]
+  contactMaterial "road"
+  boundingObject Box {
+    size 8 0.05 6
+  }
+  locked TRUE
+}
+Solid {
+  translation -3.15 0.0007 0.575
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 3.61 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_0"
+  locked TRUE
+}
+Solid {
+  translation -2.9 0.0007 -1.575
+  rotation 0 1 0 0.982794
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.9614 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_1"
+  locked TRUE
+}
+Solid {
+  translation -1.95 0.0007 -1.95
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.46 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_2"
+  locked TRUE
+}
+Solid {
+  translation -0.725 0.0007 -1.425
+  rotation 0 1 0 -0.785398
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.5449 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_3"
+  locked TRUE
+}
+Solid {
+  translation -0.2 0.0007 -0.175
+  rotation 0 1 0 -1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.51 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_4"
+  locked TRUE
+}
+Solid {
+  translation 0.275 0.0007 1.025
+  rotation 0 1 0 -0.785398
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.4035 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_5"
+  locked TRUE
+}
+Solid {
+  translation 1.65 0.0007 1.5
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.86 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_6"
+  locked TRUE
+}
+Solid {
+  translation 2.85 0.0007 1.2
+  rotation 0 1 0 0.785398
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.9085 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_7"
+  locked TRUE
+}
+Solid {
+  translation 3.15 0.0007 -0.325
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2.51 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_8"
+  locked TRUE
+}
+Solid {
+  translation -3.15 0.0013 0.575
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 3.61 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_0"
+  locked TRUE
+}
+Solid {
+  translation -2.9 0.0013 -1.575
+  rotation 0 1 0 0.982794
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.9614 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_1"
+  locked TRUE
+}
+Solid {
+  translation -1.95 0.0013 -1.95
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.46 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_2"
+  locked TRUE
+}
+Solid {
+  translation -0.725 0.0013 -1.425
+  rotation 0 1 0 -0.785398
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.5449 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_3"
+  locked TRUE
+}
+Solid {
+  translation -0.2 0.0013 -0.175
+  rotation 0 1 0 -1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.51 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_4"
+  locked TRUE
+}
+Solid {
+  translation 0.275 0.0013 1.025
+  rotation 0 1 0 -0.785398
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.4035 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_5"
+  locked TRUE
+}
+Solid {
+  translation 1.65 0.0013 1.5
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 1.86 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_6"
+  locked TRUE
+}
+Solid {
+  translation 2.85 0.0013 1.2
+  rotation 0 1 0 0.785398
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.9085 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_7"
+  locked TRUE
+}
+Solid {
+  translation 3.15 0.0013 -0.325
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 2.51 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_8"
+  locked TRUE
+}
+Solid {
+  translation -3.4475 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_0"
+  locked TRUE
+}
+Solid {
+  translation -3.3625 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_1"
+  locked TRUE
+}
+Solid {
+  translation -3.2775 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_2"
+  locked TRUE
+}
+Solid {
+  translation -3.1925 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_3"
+  locked TRUE
+}
+Solid {
+  translation -3.1075 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_4"
+  locked TRUE
+}
+Solid {
+  translation -3.0225 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_5"
+  locked TRUE
+}
+Solid {
+  translation -2.9375 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_6"
+  locked TRUE
+}
+Solid {
+  translation -2.8525 0.0012 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_7"
+  locked TRUE
+}
+Solid {
+  translation -2.15 0.1112 -0.9
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.85 0.12 0.08
+        roughness 0.8
+      }
+      geometry Box {
+        size 0.22 0.22 0.22
+      }
+    }
+  ]
+  name "obstacle_red"
+  contactMaterial "obstacle"
+  boundingObject Box {
+    size 0.22 0.22 0.22
+  }
+  physics Physics {
+    mass 0.2
+  }
+}
+Solid {
+  translation 0.2 0.1212 1.65
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.95 0.55 0.05
+        roughness 0.8
+      }
+      geometry Box {
+        size 0.24 0.24 0.24
+      }
+    }
+  ]
+  name "obstacle_orange"
+  contactMaterial "obstacle"
+  boundingObject Box {
+    size 0.24 0.24 0.24
+  }
+  physics Physics {
+    mass 0.2
+  }
+}
+Robot {
+  supervisor TRUE
+  translation -3.15 0.085 2.2
+  rotation 0 1 0 1.570796
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.08 0.22 0.75
+        roughness 0.65
+      }
+      geometry Box {
+        size 0.3 0.12 0.28
+      }
+    }
+    Solid {
+      translation 0.12 -0.055 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.2 0.2 0.2
+          }
+          geometry Sphere {
+            radius 0.03
+          }
+        }
+      ]
+      name "skid"
+      contactMaterial "body"
+      boundingObject Sphere {
+        radius 0.03
+      }
+      physics Physics {
+        mass 0.01
+      }
+    }
+    Camera {
+      translation 0.15 0.1 0
+      rotation -0.889126 0.323616 -0.323616 1.688043
+      name "front_camera"
+      fieldOfView 1.396263
+      width 640
+      height 480
+      near 0.02
+      far 20
+      antiAliasing TRUE
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 0 -1
+        anchor -0.08 -0.035 -0.16
+      }
+      device [
+        RotationalMotor {
+          name "left_motor"
+          maxVelocity 20
+          maxTorque 0.8
+        }
+      ]
+      endPoint Solid {
+        translation -0.08 -0.035 -0.16
+        rotation 1 0 0 1.5707963
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.1 0.1
+              roughness 1
+            }
+            geometry Cylinder {
+              height 0.03
+              radius 0.05
+            }
+          }
+        ]
+        name "wheel_left"
+        contactMaterial "wheel"
+        boundingObject Cylinder {
+          height 0.03
+          radius 0.05
+        }
+        physics Physics {
+          mass 0.1
+        }
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 0 -1
+        anchor -0.08 -0.035 0.16
+      }
+      device [
+        RotationalMotor {
+          name "right_motor"
+          maxVelocity 20
+          maxTorque 0.8
+        }
+      ]
+      endPoint Solid {
+        translation -0.08 -0.035 0.16
+        rotation 1 0 0 1.5707963
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.1 0.1
+              roughness 1
+            }
+            geometry Cylinder {
+              height 0.03
+              radius 0.05
+            }
+          }
+        ]
+        name "wheel_right"
+        contactMaterial "wheel"
+        boundingObject Cylinder {
+          height 0.03
+          radius 0.05
+        }
+        physics Physics {
+          mass 0.1
+        }
+      }
+    }
+  ]
+  name "vision_test_vehicle"
+  contactMaterial "body"
+  boundingObject Box {
+    size 0.3 0.12 0.28
+  }
+  physics Physics {
+    mass 1
+  }
+  controller "line_follower"
+}
