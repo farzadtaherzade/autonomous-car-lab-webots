@@ -1,0 +1,26 @@
+# Local environment and secrets
+.venv/
+.env
+
+# WorkBuddy / editor internals
+.workbuddy-ai/
+.freebuff/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Heavy generated artifacts - never re-add
+logs/
+datasets/
+runs/
+
+# Model weights - keep only trained controller
+*.pt
+!controllers/line_follower/models/line_yolov8n_seg.pt
+
+# graphify internal cache (final reports are tracked)
+graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/cost.json

@@ -1,0 +1,1 @@
+Simulator: Webots R2027a\nRoad: light gray surface\nLine: black, 45 mm nominal width\nInitial scenario: line following + turns + static obstacles\nCamera: 640x480 RGB\n

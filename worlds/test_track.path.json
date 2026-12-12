@@ -1,0 +1,74 @@
+{
+  "world": "worlds/test_track.wbt",
+  "loop": false,
+  "note": "open course: the pavement ends 7.4 m from where it starts",
+  "course_length_m": 15.3597,
+  "terminal_gap_m": 7.4412,
+  "road_width_m": 0.68,
+  "line_width_m": 0.045,
+  "points": [
+    [
+      -3.15,
+      2.38
+    ],
+    [
+      -3.15832,
+      -1.20252
+    ],
+    [
+      -2.65668,
+      -1.96248
+    ],
+    [
+      -1.2456,
+      -1.9606
+    ],
+    [
+      -0.1894,
+      -0.9044
+    ],
+    [
+      -0.21061,
+      0.55439
+    ],
+    [
+      0.74561,
+      1.51061
+    ],
+    [
+      2.5544,
+      1.5106
+    ],
+    [
+      3.1606,
+      0.9044
+    ],
+    [
+      3.15,
+      -1.58
+    ]
+  ],
+  "start": {
+    "x": -3.15,
+    "z": 2.2,
+    "yaw": 1.5707963
+  },
+  "vehicle": {
+    "wheel_x": -0.08,
+    "track_width_m": 0.32,
+    "wheel_radius_m": 0.05,
+    "ride_height_m": 0.085
+  },
+  "camera": {
+    "translation": [
+      0.15,
+      0.1,
+      0.0
+    ],
+    "pitch_deg": 40.0,
+    "hfov_deg": 80.0,
+    "width": 640,
+    "height": 480,
+    "mount_height_m": 0.185
+  }
+}
