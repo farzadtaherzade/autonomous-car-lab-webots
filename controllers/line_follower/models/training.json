@@ -1,0 +1,16 @@
+{
+  "created_utc": "2026-12-11T16:09:30.010400+00:00",
+  "base": "yolov8n-seg.pt",
+  "dataset": "datasets\\line_synth\\data.yaml",
+  "epochs": 30,
+  "imgsz": 320,
+  "batch": 8,
+  "device": "0",
+  "metrics": {
+    "mask_map50": 0.9777847511317822,
+    "mask_map50_95": 0.8925592867036404,
+    "box_map50": 0.9891183075234558
+  },
+  "weights": "controllers\\line_follower\\models\\line_yolov8n_seg.pt",
+  "sha256": "15b6e54c0c3c851edcde0b69c102babda25d1704100544a1a86fe6708561a3c2"
+}
