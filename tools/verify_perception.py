@@ -35,7 +35,10 @@ LINE_HALF = P.VERIFY["line_half"]
 
 
 def render_scene(bev: perception_lib.Birdseye, a: float, b: float, c: float,
-                 with_line: bool = True, noise: float = 0.02) -> np.ndarray:
+                 with_line: bool = True, noise: float = 0.02, *,
+                 backdrop: float = 0.16, floor: float = 0.94,
+                 road: float = 0.78, line: float = 0.05,
+                 seed: int = 7) -> np.ndarray:
     """Ray-cast the ground plane into a camera image.
 
     Each pixel is turned into a ray, the ray is intersected with the floor, and
@@ -58,17 +61,19 @@ def render_scene(bev: perception_lib.Birdseye, a: float, b: float, c: float,
     on_ground = ok & (t > 0) & (forward > -1.0)
 
     line_x = a * forward ** 2 + b * forward + c
-    image = np.full((h, w, 3), 0.16, dtype=np.float32)      # out of arena: dark
-    image[on_ground] = 0.94                                 # arena floor
-    road = on_ground & (np.abs(lateral - line_x) < ROAD_HALF) & (forward > 0.0)
-    image[road] = 0.78
+    # Keyword-only colours let the demo compare dark/bright scenes; defaults
+    # are exactly the original grey values, so the test suite is unchanged.
+    image = np.full((h, w, 3), backdrop, dtype=np.float32)   # out of arena
+    image[on_ground] = floor                                 # arena floor
+    road_zone = on_ground & (np.abs(lateral - line_x) < ROAD_HALF) & (forward > 0.0)
+    image[road_zone] = road
     if with_line:
-        line = road & (np.abs(lateral - line_x) < LINE_HALF)
-        image[line] = 0.05
+        line_zone = road_zone & (np.abs(lateral - line_x) < LINE_HALF)
+        image[line_zone] = line
     # a gentle light falloff + sensor noise keeps the model honest
     gradient = 1.0 - 0.12 * np.clip(forward / 0.6, 0.0, 1.0)
     image *= gradient[..., None]
-    image += np.random.default_rng(7).normal(0.0, noise, image.shape).astype(np.float32)
+    image += np.random.default_rng(seed).normal(0.0, noise, image.shape).astype(np.float32)
     return np.clip(image, 0.0, 1.0)
 
 

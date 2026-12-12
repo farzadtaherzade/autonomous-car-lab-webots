@@ -178,3 +178,22 @@ metrics are labelled "not recorded", never guessed. Backfill older runs with:
   because it sits off the racing line, not because it detects or avoids it.
 - `graphify-out/GRAPH_REPORT.md` is a pre-fix snapshot and describes old runs;
   rebuild it if you need an up-to-date knowledge graph.
+
+## 11. Line detection demo (black vs white)
+
+A deterministic offline check of the perception pipeline: the same centreline
+is rendered twice, once with a dark/black surround and once with a bright/white
+one. Both frames go through the real detector; a green dot marks the detected
+line centroid and each panel shows confidence, curvature, offset and residual.
+
+```bash
+.venv/Scripts/python.exe tools/demo_line_detection.py            # window + PNG
+.venv/Scripts/python.exe tools/demo_line_detection.py --no-window
+.venv/Scripts/python.exe tools/demo_line_detection.py --detector yolo --no-window
+```
+
+The PNG is written to `logs/probe/line_detection_demo.png` (or `--out PATH`).
+The top banner prints `PASS` only when both feeds find a centroid with
+confidence ≥ `VERIFY_MIN_CONFIDENCE` (default 0.45). Press any key to close the
+window. The feeds are synthetic and Webots is not launched; this checks the
+detection pipeline's response to brightness, not a physical camera.

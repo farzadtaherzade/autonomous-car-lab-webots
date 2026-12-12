@@ -171,3 +171,22 @@ PATH="$PWD/.venv/Scripts:/c/Program Files/Webots/msys64/ucrt64/bin:$PATH" \
   آن را تشخیص دهد و دور بزند.
 - `graphify-out/GRAPH_REPORT.md` مربوط به قبل از اصلاحات اخیر است؛ در صورت نیاز
   نمودار دانش را دوباره بسازید.
+
+## ۱۱. نمایش تشخیص خط (زمینه سیاه در برابر سفید)
+
+آزمون آفلاین و قطعی مسیر ادراک: همان خط مرکزی دو بار رندر میشود، یکبار با
+زمینه تیره/سیاه و یکبار با زمینه روشن/سفید. هر دو فریم از آشکارساز واقعی
+عبور میکنند، نقطه سبز مرکز خط تشخیصدادهشده را نشان میدهد و اعداد اطمینان،
+انحنا، افست و باقیمانده روی هر پانل نوشته میشوند.
+
+```bash
+.venv/Scripts/python.exe tools/demo_line_detection.py            # پنجره + عکس
+.venv/Scripts/python.exe tools/demo_line_detection.py --no-window
+.venv/Scripts/python.exe tools/demo_line_detection.py --detector yolo --no-window
+```
+
+عکس در `logs/probe/line_detection_demo.png` ذخیره میشود (یا مسیر `--out`).
+عنوان بالا تنها زمانی `PASS` میگوید که هر دو فریم مرکز خط را با اطمینان حداقل
+`VERIFY_MIN_CONFIDENCE` (پیشفرض ۰٫۴۵) پیدا کرده باشند. برای بستن پنجره هر کلیدی
+را بزنید. فریمها مصنوعیاند و Webots اجرا نمیشود؛ این آزمون واکنش مسیر تشخیص
+به روشنایی را بررسی میکند، نه یک دوربین فیزیکی را.
