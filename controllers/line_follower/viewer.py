@@ -36,12 +36,12 @@ class LiveViewer:
         self._warned = False
 
     def show(self, frame_bgr: np.ndarray, result: dict, camera_meta: dict,
-             timing: dict) -> bool:
+             timing: dict, program: dict | None = None) -> bool:
         """Draw one frame; return True when the user asked to stop the run."""
         if not self._enabled:
             return False
         try:
-            canvas = self._compose(frame_bgr, result, camera_meta, timing)
+            canvas = self._compose(frame_bgr, result, camera_meta, timing, program)
             cv2.imshow(self.cfg["window_name"], canvas)
             key = cv2.waitKey(1) & 0xFF
             if key == 27 or key == ord(self.key_quit):
@@ -65,7 +65,7 @@ class LiveViewer:
         self._enabled = False
 
     # -- internals ---------------------------------------------------------
-    def _compose(self, frame_bgr, result, camera_meta, timing):
+    def _compose(self, frame_bgr, result, camera_meta, timing, program=None):
         cfg = self.cfg
         left = np.asarray(frame_bgr, dtype=np.uint8).copy()
         h, w = left.shape[:2]
@@ -124,6 +124,24 @@ class LiveViewer:
             f"mount error {camera_meta.get('mount_error_m', 0.0) * 1000:.2f} mm",
             f"source: calibration.measure",
         ], x, int(cfg["block3_y"]), self._color("color_primary"))
+
+        if program:
+            y4 = int(cfg["block4_y"])
+            box = left.copy()
+            cv2.rectangle(box, (0, max(0, y4 - 20)), (360, h), (0, 0, 0), -1)
+            left = cv2.addWeighted(box, 0.68, left, 0.32, 0.0)
+            status = str(program.get("status", "driving"))
+            lines = [
+                f"program: {program.get('project', '?')} · {program.get('controller', '?')}",
+                f"world: {program.get('world', '?')} · detector {program.get('detector', '?')}",
+                f"source: {program.get('source', '?')} · step {program.get('step', 0)}",
+                f"start guard: {program.get('guard', {}).get('action', '?')}",
+                f"status: {status} · progress {program.get('progress_m', 0.0):.2f} m",
+            ]
+            colour = (self._color("color_guide")
+                      if "RESET" in status or "LOW" in status
+                      else self._color("color_primary"))
+            self._text(left, lines, x, y4, colour)
 
         right = cv2.cvtColor(white, cv2.COLOR_GRAY2BGR)
         canvas = np.hstack((left, right))

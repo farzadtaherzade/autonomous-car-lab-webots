@@ -101,6 +101,30 @@ the left and the detected line in white on black on the right. Press `q`/`ESC`
 to stop the run, `s` to save a PNG into `VIEW_SNAPSHOT_DIR`. If the GUI is
 unavailable the viewer disables itself with a warning and the car keeps driving.
 
+### Program information and startup guard
+
+The controller now shows what is running in four places:
+
+- **Webots HUD** — project, actual world file, controller/detector, source hash,
+  camera mount and tracking status in the top-left of the 3D view.
+- **Viewer block** — the same program/world/guard/status information in the
+  OpenCV window when `--viewer` is enabled.
+- **Console banner** — printed at startup, including the full world path.
+- **Periodic status** — every `SIM_STATUS_EVERY` steps (default 200).
+
+At startup the controller compares the loaded robot pose with the authored
+start. If the world was saved mid-run, it prints a loud
+`START POSE MISMATCH` warning and **teleports the robot back to the start**.
+Tolerances are `SIM_START_TOL_M`, `SIM_START_Y_TOL_M`, `SIM_START_TOL_DEG`
+and `SIM_START_TILT_DEG`. Set `HUD_ENABLED=false` to hide the HUD; it is
+GUI-only and harmless in batch runs.
+
+Use this exact world:
+`C:\Users\farza\Documents\autonomous-car-lab-webots\worlds\test_track.wbt`.
+If the console path contains `autonomous-car-lab` but **not**
+`autonomous-car-lab-webots`, you opened the old copy, which has a different
+camera and controller.
+
 ## 4. Configuration and switches
 
 Configuration groups in `.env`:
@@ -113,6 +137,7 @@ Configuration groups in `.env`:
 | `YOLO_*`, `LOG_*`, `REPORT_*` | detector settings, logging cadence, metrics |
 | `SIM_*`, `GATE_*`, `VERIFY_*`, `WORLD_*` | run defaults, sim-to-real gate, world scalars |
 | `VIEW_*` | live camera window: colours, positions, keys, snapshots |
+| `HUD_*` | Webots supervisor HUD: enable, position, colours, update cadence |
 
 `config.txt` is an old hand-written map note; the source of truth is
 `tools/build_world.py` plus `.env`. Never commit the real `.env`.
@@ -216,6 +241,9 @@ are labelled `not recorded`. Backfill older runs with:
 | `.env` edits have no effect | Make sure you copied `.env.example` to `.env` and use the exact key names. |
 | Camera image looks sideways after driving | The world was probably saved mid-run. Reload it or `git restore worlds/test_track.wbt`; never save while the simulation is running. |
 | Camera image looks sideways at startup | Regenerate the world after changing camera constants. |
+| `START POSE MISMATCH` appears | The world was saved mid-run. The controller auto-resets; reload the world and avoid Save while running. |
+| HUD is missing | HUD is GUI-only; use `--mode=realtime` and `HUD_ENABLED=true`. |
+| Console path is the old project | Open `autonomous-car-lab-webots`, not `autonomous-car-lab`; the latter has an old camera and controller. |
 | Demo reports `FAIL` | Check the black/white scene colours in `tools/demo_line_detection.py`; do not lower the confidence gate. |
 
 ## 10. Project layout

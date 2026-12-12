@@ -41,7 +41,7 @@ def load(path: Path | None = None) -> dict[str, str]:
     values.update({k: v for k, v in os.environ.items() if k in values or k.startswith((
         "CAM_", "VEH_", "BEV_", "SEG_", "FIT_", "CTRL_", "YOLO_", "LOG_", "REPORT_",
         "TIMESTEP_", "SIM_", "GATE_", "DATA_", "TRAIN_", "VERIFY_", "WORLD_", "PATH_",
-        "VIEW_"))})
+        "VIEW_", "HUD_"))})
     if path is None:
         _CACHE = values
     return values

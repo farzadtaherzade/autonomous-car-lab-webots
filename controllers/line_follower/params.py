@@ -107,6 +107,20 @@ LOGGING = {
     "debug_frame_every": config.get_int("LOG_DEBUG_FRAME_EVERY", 40),
 }
 
+# --- Webots supervisor HUD (GUI-only) --------------------------------------
+HUD = {
+    "enabled": config.get_bool("HUD_ENABLED", True),
+    "every": config.get_int("HUD_EVERY", 10),
+    "x": config.get_float("HUD_X", 0.01),
+    "y": config.get_float("HUD_Y", 0.02),
+    "line_spacing": config.get_float("HUD_LINE_SPACING", 0.032),
+    "size": config.get_float("HUD_SIZE", 0.045),
+    "color": config.get_int("HUD_COLOR", 15268095),
+    "warning_color": config.get_int("HUD_WARNING_COLOR", 16728128),
+    "transparency": config.get_float("HUD_TRANSPARENCY", 0.15),
+    "font": config.get_str("HUD_FONT", "Arial"),
+}
+
 # --- live camera viewer (optional, default off) ----------------------------
 VIEW = {
     "enabled": config.get_bool("VIEW_ENABLED", False),
@@ -119,6 +133,7 @@ VIEW = {
     "block1_y": config.get_int("VIEW_BLOCK1_Y", 20),
     "block2_y": config.get_int("VIEW_BLOCK2_Y", 120),
     "block3_y": config.get_int("VIEW_BLOCK3_Y", 290),
+    "block4_y": config.get_int("VIEW_BLOCK4_Y", 392),
     "color_text": config.get_tuple("VIEW_COLOR_TEXT", (255, 255, 255)),
     "color_primary": config.get_tuple("VIEW_COLOR_PRIMARY", (0, 255, 0)),
     "color_accent": config.get_tuple("VIEW_COLOR_ACCENT", (0, 255, 255)),
@@ -165,6 +180,11 @@ SIM = {
     "max_steps_default": config.get_int("SIM_MAX_STEPS_DEFAULT", 0),
     "capture_at_step": config.get_int("SIM_CAPTURE_AT_STEP", 20),
     "cal_tolerance": config.get_float("SIM_CAL_TOLERANCE", 0.001),
+    "start_tol_m": config.get_float("SIM_START_TOL_M", 0.05),
+    "start_y_tol_m": config.get_float("SIM_START_Y_TOL_M", 0.05),
+    "start_tol_deg": config.get_float("SIM_START_TOL_DEG", 3.0),
+    "start_tilt_deg": config.get_float("SIM_START_TILT_DEG", 10.0),
+    "status_every": config.get_int("SIM_STATUS_EVERY", 200),
 }
 
 # --- sim-to-real gate ------------------------------------------------------

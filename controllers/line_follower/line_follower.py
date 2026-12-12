@@ -114,7 +114,7 @@ def source_hash() -> str:
     digest = hashlib.sha256()
     for name in ("line_follower.py", "perception.py", "control.py", "track.py",
                  "params.py", "logger.py", "report.py", "calibration.py",
-                 "yolo_perception.py", "viewer.py"):
+                 "yolo_perception.py", "viewer.py", "hud.py"):
         path = HERE / name
         if path.is_file():
             digest.update(path.read_bytes())
@@ -141,6 +141,87 @@ def check_calibration(course_json: dict) -> list[str]:
     if veh and abs(float(veh.get("track_width_m", 0.0)) - P.VEHICLE["track_width_m"]) > P.SIM["cal_tolerance"]:
         problems.append(f"track width {veh.get('track_width_m')} != {P.VEHICLE['track_width_m']}")
     return problems
+
+
+def pose_yaw(orientation) -> float:
+    """Heading of the robot's local +X in the world's x/z plane."""
+    return float(np.arctan2(-orientation[6], orientation[0]))
+
+
+def start_pose_error(position, orientation, start_xyz, start_yaw) -> dict:
+    """Compare the loaded robot pose with the authored start pose."""
+    dx = float(position[0]) - float(start_xyz[0])
+    dy = float(position[1]) - float(start_xyz[1])
+    dz = float(position[2]) - float(start_xyz[2])
+    yaw = pose_yaw(orientation)
+    dyaw = math.degrees(math.atan2(math.sin(yaw - start_yaw),
+                                   math.cos(yaw - start_yaw)))
+    tilt = math.degrees(math.acos(max(-1.0, min(1.0, float(orientation[4])))))
+    return {
+        "position_m": math.hypot(dx, dz),
+        "height_m": abs(dy),
+        "yaw_deg": abs(dyaw),
+        "tilt_deg": tilt,
+        "loaded_xyz": [round(float(v), 4) for v in position],
+        "loaded_yaw_deg": round(math.degrees(yaw), 2),
+        "expected_xyz": [round(float(v), 4) for v in start_xyz],
+        "expected_yaw_deg": round(math.degrees(start_yaw), 2),
+    }
+
+
+def teleport_to_start(self_node, translation_field, rotation_field,
+                      start_xyz, start_yaw, reset_wheels: bool = False) -> None:
+    """Put the robot back on the authored start pose and stop it."""
+    translation_field.setSFVec3f([float(start_xyz[0]), float(start_xyz[1]),
+                                  float(start_xyz[2])])
+    rotation_field.setSFRotation([0.0, 1.0, 0.0, float(start_yaw)])
+    for name in ("linearVelocity", "angularVelocity"):
+        try:
+            field = self_node.getField(name)
+            if field is not None:
+                field.setSFVec3f([0.0, 0.0, 0.0])
+        except Exception:
+            pass
+    if not reset_wheels:
+        return
+    children = self_node.getField("children")
+    if children is None:
+        return
+    for index in range(children.getCount()):
+        child = children.getMFNode(index)
+        if child is None or child.getTypeName() != "HingeJoint":
+            continue
+        params_field = child.getField("jointParameters")
+        params = params_field.getSFNode() if params_field is not None else None
+        position = params.getField("position") if params is not None else None
+        if position is not None:
+            try:
+                position.setSFFloat(0.0)
+            except Exception:
+                pass
+
+
+def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
+              progress_m: float, status: str) -> list[str]:
+    """Compact program/tracking lines for the supervisor HUD."""
+    mount = camera_meta.get("mount", (0.0, 0.0, 0.0))
+    if fit is None:
+        tracking = "conf -- · err -- · progress --"
+    else:
+        tracking = (f"conf {fit['confidence']:.3f} · err {fit['c'] * 1000:+.1f} mm · "
+                    f"progress {progress_m:.2f} m")
+    return [
+        "Autonomous Car Vision Lab",
+        f"project: {program['project']}",
+        f"world: {program['world']}",
+        f"controller: line_follower · detector: {program['detector']}",
+        f"source: {program['source']}",
+        f"camera: mount {mount[0]:+.3f} {mount[1]:+.3f} {mount[2]:+.3f} · "
+        f"p/r/y {camera_meta.get('pitch_deg', 0):.1f}/"
+        f"{camera_meta.get('roll_deg', 0):.1f}/{camera_meta.get('yaw_deg', 0):.1f}°",
+        tracking,
+        f"status: {status}",
+    ]
 
 
 def annotated_frame(result, command: dict) -> np.ndarray:
@@ -243,9 +324,35 @@ def main(argv):
     if calibration_issues:
         print(f"[line_follower] CALIBRATION MISMATCH: {calibration_issues}", file=sys.stderr)
 
+    start = course_json.get("start", {})
+    start_xyz = [float(start.get("x", 0.0)), P.SIM["start_height_m"],
+                 float(start.get("z", 0.0))]
+    start_yaw = float(start.get("yaw", 0.0))
+
     self_node = robot.getSelf()
     translation_field = self_node.getField("translation")
     rotation_field = self_node.getField("rotation")
+
+    guard = start_pose_error(self_node.getPosition(), self_node.getOrientation(),
+                             start_xyz, start_yaw)
+    guard["action"] = "ok"
+    if (guard["position_m"] > P.SIM["start_tol_m"]
+            or guard["height_m"] > P.SIM["start_y_tol_m"]
+            or guard["yaw_deg"] > P.SIM["start_tol_deg"]
+            or guard["tilt_deg"] > P.SIM["start_tilt_deg"]):
+        guard["action"] = "reset"
+        print("=" * 72)
+        print("[line_follower] START POSE MISMATCH - the world was probably saved mid-run")
+        print(f"[line_follower] loaded   xyz {guard['loaded_xyz']} yaw {guard['loaded_yaw_deg']} deg")
+        print(f"[line_follower] expected xyz {guard['expected_xyz']} yaw {guard['expected_yaw_deg']} deg")
+        print(f"[line_follower] deltas   pos {guard['position_m'] * 1000:.0f} mm · "
+              f"height {guard['height_m'] * 1000:.0f} mm · yaw {guard['yaw_deg']:.1f} deg · "
+              f"tilt {guard['tilt_deg']:.1f} deg")
+        print("[line_follower] resetting robot to the authored start pose")
+        print("=" * 72, file=sys.stderr)
+        teleport_to_start(self_node, translation_field, rotation_field,
+                          start_xyz, start_yaw, reset_wheels=True)
+        robot.step(timestep)
 
     camera_node = None
     device_children = self_node.getField("children")
@@ -304,14 +411,52 @@ def main(argv):
             detector_info["memory_after_model_mb"] = round(
                 process.memory_info().rss / 1e6, 2)
 
+    source = source_hash()
+    try:
+        world_path = robot.getWorldPath()
+    except Exception:
+        world_path = str(P.PATHS["world"])
+    world_name = Path(world_path).name
+    program = {
+        "project": PROJECT.name,
+        "world": world_name,
+        "world_path": world_path,
+        "controller": "line_follower",
+        "detector": args.detector,
+        "source": source,
+        "guard": guard,
+        "status": "START POSE RESET" if guard["action"] == "reset" else "driving",
+    }
+
+    hud = None
+    if P.HUD["enabled"] and hasattr(robot, "setLabel"):
+        try:
+            import hud as hud_lib                    # noqa: E402
+            hud = hud_lib.SupervisorHud(robot, P.HUD)
+            print("[hud] Webots supervisor HUD enabled (GUI only)")
+        except Exception as exc:
+            print(f"[line_follower] HUD unavailable: {exc!r}", file=sys.stderr)
+
+    print("=" * 72)
+    print(f"[program] project    : {PROJECT}")
+    print(f"[program] world      : {world_path}")
+    print(f"[program] controller : line_follower · detector {args.detector}")
+    print(f"[program] source     : {source}")
+    print(f"[program] camera     : mount {camera_meta['mount']} · "
+          f"pitch {camera_meta['pitch_deg']:.1f}° · roll {camera_meta['roll_deg']:.1f}° · "
+          f"yaw {camera_meta['yaw_deg']:.1f}°")
+    print(f"[program] start      : xyz {start_xyz} · yaw {math.degrees(start_yaw):.1f}°")
+    print(f"[program] start guard: {guard['action']} · pos {guard['position_m'] * 1000:.0f} mm · "
+          f"yaw {guard['yaw_deg']:.1f}° · tilt {guard['tilt_deg']:.1f}°")
+    normalised = world_path.replace("\\", "/")
+    if "autonomous-car-lab/" in normalised and "autonomous-car-lab-webots/" not in normalised:
+        print("[program] WARNING: this looks like the old autonomous-car-lab copy, not "
+              "autonomous-car-lab-webots", file=sys.stderr)
+    print("=" * 72)
+
     if P.REPORT["tracemalloc"]:
         import tracemalloc
         tracemalloc.start()
-
-    start = course_json.get("start", {})
-    start_xyz = [float(start.get("x", 0.0)), P.SIM["start_height_m"],
-                 float(start.get("z", 0.0))]
-    start_yaw = float(start.get("yaw", 0.0))
 
     log = logger_lib.RunLogger(
         root=PROJECT / P.LOGGING["root"],
@@ -320,8 +465,10 @@ def main(argv):
                 "yolo": P.YOLO, "report": P.REPORT},
         meta={
             "controller": "line_follower",
-            "world": "worlds/test_track.wbt",
-            "source_hash": source_hash(),
+            "world": world_path,
+            "world_name": world_name,
+            "source_hash": source,
+            "startup_guard": guard,
             "detector": args.detector,
             "detector_info": detector_info,
             "model": detector_info.get("weights"),
@@ -355,12 +502,17 @@ def main(argv):
     excursions = 0
     progress_total = 0.0
     last_x, last_z = start_xyz[0], start_xyz[2]
-    last_t = 0.0
+    last_t = float(robot.getTime())
     captured = False
     step = 0
     started = time.perf_counter()
     frame_started = started
     stop_reason = "max-steps"
+
+    if hud is not None:
+        hud.show(hud_lines(program, camera_meta, None, 0.0,
+                           program["status"]),
+                 warning=guard["action"] == "reset")
 
     try:
         while True:
@@ -451,8 +603,8 @@ def main(argv):
             if (finished or strayed) and not args.no_reset:
                 passes += int(finished)
                 excursions += int(strayed and not finished)
-                translation_field.setSFVec3f([start_xyz[0], start_xyz[1], start_xyz[2]])
-                rotation_field.setSFRotation([0.0, 1.0, 0.0, start_yaw])
+                teleport_to_start(self_node, translation_field, rotation_field,
+                                  start_xyz, start_yaw, reset_wheels=False)
                 left.setVelocity(0.0)
                 right.setVelocity(0.0)
                 integral = 0.0
@@ -491,11 +643,26 @@ def main(argv):
                 "yaw": round(yaw, 4),
             })
 
+            status = "LOW CONFIDENCE" if fit["confidence"] < 0.35 else "driving"
+            if step < 20 and guard["action"] == "reset":
+                status = "START POSE RESET"
+
             if viewer is not None and viewer.show(
                     frame, result, camera_meta,
-                    {"vision_ms": vision_ms, "frame_ms": frame_ms}):
+                    {"vision_ms": vision_ms, "frame_ms": frame_ms},
+                    program={**program, "status": status,
+                             "step": step, "progress_m": progress_s}):
                 stop_reason = "viewer-quit"
                 break
+
+            if hud is not None and step % max(1, int(P.HUD["every"])) == 0:
+                hud.show(hud_lines(program, camera_meta, fit, progress_s, status),
+                         warning=guard["action"] == "reset" and step < 20)
+
+            if P.SIM["status_every"] and step % int(P.SIM["status_every"]) == 0:
+                print(f"[status] step {step} · conf {fit['confidence']:.3f} · "
+                      f"err {fit['c'] * 1000:+.1f} mm · progress {progress_s:.2f} m · "
+                      f"laps {passes}")
 
             if args.debug_frames and step % P.LOGGING["debug_frame_every"] == 0:
                 try:
@@ -519,6 +686,8 @@ def main(argv):
             motor.setVelocity(0.0)
         if viewer is not None:
             viewer.close()
+        if hud is not None:
+            hud.clear()
         if process is not None:
             log.meta["memory_end_mb"] = round(process.memory_info().rss / 1e6, 2)
         if detector is not None:
