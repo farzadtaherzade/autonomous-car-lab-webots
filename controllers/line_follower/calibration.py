@@ -86,3 +86,22 @@ def describe(cal: dict) -> str:
             f"pitch {cal['pitch_deg']:.1f} deg roll {roll:+.1f} deg "
             f"fwd {np.round(forward, 3).tolist()} up {np.round(up, 3).tolist()} "
             f"reading {cal['reading']} (offset error {cal['mount_error_m'] * 1000:.1f} mm)")
+
+
+def display_meta(cal: dict) -> dict:
+    """Camera numbers shown by the live viewer and the development probes.
+
+    All camera-facing modules must use this helper so roll/yaw signs cannot
+    drift between the driver and a probe. Roll uses the image right axis, the
+    same convention as :func:`describe`.
+    """
+    right = cal["rot"][:, 0]
+    forward = cal["forward"]
+    return {
+        "mount": [float(v) for v in cal["mount"]],
+        "pitch_deg": float(cal["pitch_deg"]),
+        "roll_deg": float(np.degrees(np.arctan2(right[1], right[2]))),
+        "yaw_deg": float(np.degrees(np.arctan2(forward[2], forward[0]))),
+        "reading": cal["reading"],
+        "mount_error_m": float(cal["mount_error_m"]),
+    }

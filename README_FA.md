@@ -157,7 +157,7 @@ PATH="$PWD/.venv/Scripts:/c/Program Files/Webots/msys64/ucrt64/bin:$PATH" \
 | `tools/make_synth_data.py`, `tools/train_yolo.py` | رندر دیتاست و آموزش YOLO |
 | `tools/verify_perception.py`, `tools/check_live_frames.py` | آزمون آفلاین و دروازه شبیهساز به واقعی |
 | `tools/run_report.py` | بازسازی گزارش دوها |
-| `controllers/camera_probe*` | پروبهای توسعه؛ در کنترلر اصلی استفاده نمیشوند |
+| `controllers/camera_probe*` | پروبهای توسعه؛ در کنترلر اصلی استفاده نمیشوند ولی اکنون از همان مسیر کالیبرهشده bird's-eye و پنجره زندهٔ `main` استفاده میکنند |
 | `docs/GUIDE_FA.md` | توضیح کامل فارسی مراحل و علت اشکال دوربین |
 | `graphify-out/` | نمودار دانش ذخیرهشده بهصورت HTML/JSON و گزارش |
 

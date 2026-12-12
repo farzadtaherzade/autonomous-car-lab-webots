@@ -269,14 +269,7 @@ def main(argv):
           f"{bev.valid.mean() * 100:.1f}% of the grid is inside the image")
 
     # مقادیر دوربین یکبار محاسبه میشوند؛ پنجره زنده اختیاری است و پیشفرض خاموش است.
-    camera_meta = {
-        "mount": [float(v) for v in cam["mount"]],
-        "pitch_deg": float(cam["pitch_deg"]),
-        "roll_deg": math.degrees(math.atan2(cam["rot"][1, 0], cam["rot"][2, 0])),
-        "yaw_deg": math.degrees(math.atan2(cam["forward"][2], cam["forward"][0])),
-        "reading": cam["reading"],
-        "mount_error_m": float(cam["mount_error_m"]),
-    }
+    camera_meta = calibration.display_meta(cam)
     viewer = None
     if args.viewer or P.VIEW["enabled"]:
         try:

@@ -164,7 +164,7 @@ metrics are labelled "not recorded", never guessed. Backfill older runs with:
 | `tools/make_synth_data.py`, `tools/train_yolo.py` | Dataset renderer and YOLO training. |
 | `tools/verify_perception.py`, `tools/check_live_frames.py` | Offline suite and sim-to-real gate. |
 | `tools/run_report.py` | Report backfill tool. |
-| `controllers/camera_probe*` | Development probes; not used by the driver. |
+| `controllers/camera_probe*` | Development probes; not used by the driver, but they now share the calibrated bird's-eye pipeline and live viewer from `main`. |
 | `docs/GUIDE_FA.md` | Detailed Persian explanation of every step and the camera fix. |
 | `graphify-out/` | Final knowledge-graph HTML/JSON/report (generated snapshot). |
 
