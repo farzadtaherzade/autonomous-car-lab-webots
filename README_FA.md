@@ -3,11 +3,23 @@
 [README انگلیسی](README.md) · [راهنمای کامل فارسی](docs/GUIDE_FA.md)
 
 کنترلری برای Webots R2027a که خط سیاه باریک ۴۵ میلیمتری را با یک دوربین جلو و
-کنترل pure pursuit دنبال میکند. هر فریم ثبت میشود تا بتوان سرعت، حافظه، تشخیص و
-خطای ردیابی را بعداً بررسی کرد.
+کنترل pure pursuit دنبال میکند. هر فریم ثبت میشود تا سرعت، حافظه، تشخیص و خطای
+ردیابی بعداً قابل بررسی باشد.
 
-نقشه یک مسیر **باز به طول ۱۵٫۳۶ متر** است: رسیدن به انتها یک «گذر» محسوب میشود
-و سپس Supervisor ماشین را به نقطهٔ شروع برمیگرداند؛ مسیر حلقهٔ بسته نیست.
+**وضعیت فعلی:** نقشه مسیر بازی به طول ۱۵٫۳۶ متر است (رسیدن به انتها یک «گذر»
+محسوب میشود و سپس Supervisor ماشین را برمیگرداند). دو نهایی YOLO به **۲ گذر،
+۰ خروج از مسیر، ۱۰۰٪ تشخیص و RMS ۳۸٫۶ میلیمتر** رسید.
+
+## از کجا شروع کنم؟
+
+| هدف | بروید به |
+| --- | --- |
+| فقط ثابت کنم تشخیص خط کار میکند، بدون Webots | [آزمون تشخیص](#۲-آزمون-تشخیص-در-ده-ثانیه) |
+| ماشین را در Webots برانم | [اجرای ماشین](#۳-اجرای-ماشین) |
+| headless اجرا کرده و گزارش را ببینم | [اجرای headless](#۳-اجرای-ماشین) |
+| پنجره زنده دوربین را باز کنم | [پنجره زنده](#۳-اجرای-ماشین) |
+| مدل YOLO را دوباره آموزش دهم | [گردش کار YOLO](#۶-گردش-کار-yolo) |
+| علت اشکال دوربین را کامل بفهمم | [راهنمای فارسی](docs/GUIDE_FA.md) |
 
 ## ۱. پیشنیازها
 
@@ -15,178 +27,212 @@
 - محیط مجازی Python 3.11 در `.venv` (محلی است و در Git نیست)
 - وابستگیهای `requirements.txt`
 
-همیشه از `.venv/Scripts/python.exe` استفاده کنید؛ `python` روی PATH نسخهٔ دیگری است.
+برای هر دستور Python از `.venv` استفاده کنید؛ `python` روی PATH نسخهٔ دیگری است
+و numpy ندارد.
 
-```bash
+```powershell
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-# یا: .venv/Scripts/python.exe -m pip install -r requirements.txt
+# یا: .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## ۲. شروع سریع
+یکبار الگوی تنظیمات را کپی کنید:
 
-```bash
-.venv/Scripts/python.exe tools/build_world.py          # ساخت مجدد دنیا و مسیر
-.venv/Scripts/python.exe tools/verify_perception.py    # آزمون آفلاین
+```powershell
+Copy-Item .env.example .env
 ```
 
-سپس `worlds/test_track.wbt` را در Webots باز کرده و Play را بزنید. لاگها در
+متغیرهای محیطی واقعی بر `.env` غلبه میکنند. بارگذار تنظیمات `config.py` است و
+فقط از کتابخانهٔ استاندارد استفاده میکند.
+
+## ۲. آزمون تشخیص در ده ثانیه
+
+این نمایش قطعی، همان خط مرکزی را یکبار روی زمینه سیاه و یکبار روی زمینه سفید
+رندر میکند، مسیر ادراک واقعی را روی هر دو اجرا میکند و نقطه سبزی روی مرکز خط
+تشخیصدادهشده میگذارد.
+
+```powershell
+.venv\Scripts\python.exe tools\demo_line_detection.py --no-window
+# همراه پنجره زنده OpenCV:
+.venv\Scripts\python.exe tools\demo_line_detection.py
+# آزمون آشکارساز YOLO:
+.venv\Scripts\python.exe tools\demo_line_detection.py --detector yolo --no-window
+```
+
+خروجی `logs/probe/line_detection_demo.png` است. عنوان بالا تنها زمانی `PASS`
+مینویسد که هر دو فریم مرکز خطی با اطمینان حداقل `VERIFY_MIN_CONFIDENCE`
+(پیشفرض ۰٫۴۵) پیدا کرده باشند. نتیجه معمول در حالت classical اطمینان ۰٫۹۹۶
+در هر دو فریم است. فریمها مصنوعیاند و Webots اجرا نمیشود.
+
+## ۳. اجرای ماشین
+
+### رابط گرافیکی Webots
+
+```powershell
+.venv\Scripts\python.exe tools\build_world.py
+```
+
+`worlds/test_track.wbt` را در Webots باز کنید و Play را بزنید. لاگها در
 `logs/<timestamp>_test_track.path/` نوشته میشوند و شامل `frames.jsonl`،
 `summary.md`، `run.json`، `report.md` و `report.json`اند.
 
-اجرای headless و قابلاعتماد در این دستگاه:
+### اجرای headless
 
-```bash
-LINE_FOLLOWER_ARGS="--max-steps 6000 --detector yolo --tag demo" \
-PATH="$PWD/.venv/Scripts:/c/Program Files/Webots/msys64/ucrt64/bin:$PATH" \
-  "/c/Program Files/Webots/msys64/ucrt64/bin/webotsw.exe" \
-  --mode=fast --batch worlds/test_track.wbt
+```powershell
+$env:LINE_FOLLOWER_ARGS = "--max-steps 6000 --detector yolo --tag demo"
+$env:PATH = "$PWD\.venv\Scripts;C:\Program Files\Webots\msys64\ucrt64\bin;$env:PATH"
+& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
 ```
 
-گاهی Webots پس از اتمام کنترلر در حالت `--batch` بلافاصله بسته نمیشود؛ فایلهای
-گزارش قبل از آن نوشته شدهاند.
+گاهی Webots پس از اتمام کنترلر در حالت `--batch` باز میماند؛ فایلهای گزارش
+قبل از آن نوشته شدهاند.
 
-## ۳. تنظیمات
+### پنجره زنده دوربین
 
-`.env.example` را به `.env` کپی و مقادیر را آنجا ویرایش کنید. متغیرهای محیطی
-واقعی بر فایل غلبه میکنند. `config.py` بدون وابستگی خارجی آن را میخواند.
+`--viewer` را به `LINE_FOLLOWER_ARGS` اضافه کنید یا `VIEW_ENABLED=true` در `.env`
+بگذارید و از اجرای real-time Webots (`--mode=realtime`) استفاده کنید. پنجره
+**Autonomous Car - Vision Lab** سمت چپ دوربین همراه اعداد ردیابی و سمت راست خط
+تشخیصدادهشده به سفید روی سیاه را نشان میدهد. `q` یا `ESC` دو را متوقف میکند،
+`s` عکسی در `VIEW_SNAPSHOT_DIR` ذخیره میکند. اگر رابط گرافیکی دردسترس نباشد،
+پنجره از کار میافتد و ماشین به رانندگی ادامه میدهد.
 
-| گروه | مثال |
+## ۴. تنظیمات و کلیدها
+
+گروههای تنظیمات در `.env`:
+
+| گروه | شامل |
 | --- | --- |
-| `PATH_*` | مسیر جهان، مسیر خط، دیتاست، وزنها، لاگ و Webots |
-| `CAM_*`, `VEH_*`, `BEV_*` | مانت دوربین، میدان دید، عرض مسیر چرخها، شبکه bird's-eye |
-| `SEG_*`, `FIT_*`, `CTRL_*` | مدل خط، برازش مقاوم، بهرههای pure pursuit |
-| `YOLO_*`, `LOG_*`, `REPORT_*` | تنظیمات تشخیص، لاگ و شاخصها |
-| `SIM_*`, `GATE_*`, `VERIFY_*`, `WORLD_*` | پیشفرضهای دو، دروازه انتقال، آزمون و هندسه جهان |
-| `VIEW_*` | پنجره زنده دوربین (رنگ، موقعیت، کلیدها، محل عکس) |
+| `PATH_*` | جهان، مسیر خط، دیتاست، وزنها، لاگ و Webots |
+| `CAM_*`, `VEH_*`, `BEV_*` | مانت و میدان دید دوربین، عرض ماشین، شبکه bird's-eye |
+| `SEG_*`, `FIT_*`, `CTRL_*` | مدل خط، برازش مقاوم، بهره pure pursuit |
+| `YOLO_*`, `LOG_*`, `REPORT_*` | تشخیص، لاگ و شاخصها |
+| `SIM_*`, `GATE_*`, `VERIFY_*`, `WORLD_*` | پیشفرض دو، دروازه انتقال، آزمون و هندسه جهان |
+| `VIEW_*` | پنجره زنده: رنگ، موقعیت، کلیدها و عکس |
 
-فایل `config.txt` یادداشت قدیمی نقشه است؛ منبع واقعی `tools/build_world.py`
-به همراه `.env` است. `.env` وارد Git نمیشود و `.env.example` حاوی هیچ راز نیست.
+`config.txt` یادداشت قدیمی نقشه است؛ منبع واقعی `tools/build_world.py` به همراه
+`.env` است. `.env` واقعی را وارد Git نکنید.
 
-## ۴. کلیدهای کنترلر
-
-اینها را در `LINE_FOLLOWER_ARGS` میگذاریم، چون Webots آرگومانهای کنترلر را
-مستقیم پاس نمیدهد:
+کلیدهای کنترلر از طریق `LINE_FOLLOWER_ARGS` تنظیم میشوند:
 
 | کلید | کار |
 | --- | --- |
 | `--max-steps N` | توقف پس از N گام و نوشتن گزارش |
-| `--detector classical\|yolo` | انتخاب آشکارساز (پیشفرض `classical`) |
+| `--detector classical\|yolo` | آشکارساز (پیشفرض `classical`) |
 | `--model PATH` | وزن segmentation مربوط به YOLO |
-| `--viewer` | باز کردن پنجره زنده دوربین (پیشفرض خاموش) |
-| `--debug-frames` | ذخیره تصاویر bird's-eye بهصورت دورهای |
-| `--capture-frame P` | نوشتن یک فریم دوربین در فایل PPM |
-| `--capture-at-step N` | صبر N گام تا آماده شدن رندرر |
+| `--viewer` | باز کردن پنجره زنده |
+| `--debug-frames` | ذخیره دورهای تصاویر bird's-eye |
+| `--capture-frame P` | نوشتن یک فریم دوربین در PPM |
+| `--capture-at-step N` | صبر تا آماده شدن رندرر |
 | `--capture-only` | توقف پس از ذخیره فریم |
-| `--capture-poses DIR` | ذخیره ۴۰ حالت مختلف و توقف |
-| `--no-reset` | جلوگیری از بازگشت به نقطهٔ شروع در انتها |
-| `--tag NAME` | پسوند نام پوشهٔ لاگ |
+| `--capture-poses DIR` | ذخیره ۴۰ حالت و توقف |
+| `--no-reset` | عدم بازگشت به نقطه شروع |
+| `--tag NAME` | پسوند پوشه لاگ |
 | `--path-json PATH` | جایگزینی فایل مسیر |
 
-## ۵. پنجره زنده دوربین
+## ۵. نحوهٔ کار
 
-با `--viewer` (یا `VIEW_ENABLED=true`) پنجرهٔ **Autonomous Car - Vision Lab**
-باز میشود: سمت چپ تصویر دوربین همراه اعداد ردیابی و سمت راست خط تشخیصدادهشده
-به رنگ سفید روی زمینه سیاه. متنها شامل خطا، انحنا، تأخیر، FPS، ضرایب برازش،
-اطمینان، پوشش، جزئیات YOLO و مانت اندازهگیری شدهٔ دوربیناند.
-با `q` یا `ESC` دو متوقف میشود و `s` یک عکس در `VIEW_SNAPSHOT_DIR` ذخیره میکند.
-
-برای دیدن پنجره از اجرای real-time Webots (`--mode=realtime`) استفاده کنید؛
-رابط گرافیکی OpenCV در `--batch` قابلاعتماد نیست. اگر رابط دردسترس نباشد،
-پنجره از کار میافتد ولی دو متوقف نمیشود.
-
-## ۶. نحوهٔ تشخیص
-
-هر دو آشکارساز خروجی یکسانی میدهند؛ کنترل و لاگ تفاوتی نمیدانند:
-
-1. پیکسلها به شبکهٔ bird's-eye تبدیل میشوند که از مانت و میدان دید واقعی دوربین
-   ساخته شده است.
-2. مدل سهجزئی (خط/جاده/کف) یا ماسک YOLO، نقاط مرکز هر ردیف را میسازد.
-3. برازش مقاوم `x = a·d² + b·d + c` و اطمینان حاصل از پوشش و کیفیت برازش.
-4. pure pursuit انحنا و خطای جانبی را به سرعت چرخها تبدیل میکند؛ اطمینان کم،
-   سرعت را بهآرامی کاهش میدهد نه اینکه رفتار را ناگهانی عوض کند.
-
-دوربین Webots محور محلی **+X** را نگاه میکند، نه −Z. مانت فعلی ۴۰ درجه به پایین
-و ۲۷۰ درجه چرخش دور محور نوری دارد و `calibration.CAMERA_AXES` محورهای تصویر را
-به چارچوب (راست، بالا، عقب) مورد نیاز bird's-eye تبدیل میکند.
-
-## ۷. آزمون و نتایج
-
-```bash
-.venv/Scripts/python.exe tools/verify_perception.py
-.venv/Scripts/python.exe tools/verify_perception.py --detector yolo
-.venv/Scripts/python.exe tools/check_live_frames.py logs/probe/poses
+```mermaid
+flowchart LR
+    A[فریم دوربین] --> B[شبکه bird's-eye]
+    B --> C{آشکارساز}
+    C -->|classical| D[مدل سهجزئی خط/جاده/کف]
+    C -->|YOLO| E[ماسک segmentation]
+    D --> F[نقاط مرکز وزندار]
+    E --> F
+    F --> G[برازش درجه دوم: x = a*d^2 + b*d + c]
+    G --> H[Pure pursuit + سرعت وابسته به اطمینان]
 ```
 
-هر دو آزمون آفلاین پنج حالت را میگذرانند. دروازهٔ فریم زنده نرخ تشخیص (حداقل
-۹۰٪)، اختلاف میانهٔ جانبی (کمتر از ۲۰ میلیمتر) و کسر فریمهای معتبر را بررسی
-میکند؛ آستانهٔ IoU ندارد. نتایج ثبتشده:
+دوربین Webots محور محلی **+X** را نگاه میکند، نه −Z. مانت ۴۰ درجه به پایین و
+۲۷۰ درجه چرخش دور محور نوری دارد و `calibration.CAMERA_AXES` محورهای تصویر را
+به چارچوب (راست، بالا، عقب) تبدیل میکند. پس از تغییر ثوابت دوربین جهان را دوباره
+بسازید.
+
+## ۶. گردش کار YOLO
+
+مدل موجود `yolov8n-seg` با ۳۰ epoch و اندازه تصویر ۳۲۰ آموزش دیده است؛
+پیشفرض `params.TRAIN` برابر ۶۰/۶۴۰ است، پس برای بازتولید باید کلیدها را بدهید.
+
+```powershell
+.venv\Scripts\python.exe tools\make_synth_data.py
+.venv\Scripts\python.exe tools\train_yolo.py --epochs 30 --imgsz 320 --batch 8 --device 0
+.venv\Scripts\python.exe tools\verify_perception.py --detector yolo
+```
+
+پیش از رانندگی با YOLO، فریمهای مختلفی از Webots بگیرید و دروازه انتقال را اجرا
+کنید. این دروازه نرخ تشخیص (حداقل ۹۰٪)، اختلاف میانهٔ جانبی (کمتر از ۲۰
+میلیمتر) و کسر فریمهای معتبر را میسنجد؛ آستانهٔ IoU ندارد.
+
+```powershell
+$env:LINE_FOLLOWER_ARGS = "--capture-poses logs/probe/poses --detector yolo"
+& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
+.venv\Scripts\python.exe tools\check_live_frames.py logs\probe\poses
+```
+
+## ۷. آزمون و نتایج فعلی
+
+```powershell
+.venv\Scripts\python.exe tools\verify_perception.py
+.venv\Scripts\python.exe tools\verify_perception.py --detector yolo
+```
+
+هر دو آزمون آفلاین پنج حالت را میگذرانند.
 
 | بررسی | نتیجه |
 | --- | --- |
-| اصلاح دوربین | اطمینان حدود ۰٫۹۹۹ و خطای حدود ۵ میلیمتر |
-| مدل آموزش دیده | `yolov8n-seg`، ۳۰ epochs، imgsz 320، mAP50 ۰٫۹۷۸ |
+| اصلاح دوربین | اطمینان حدود ۰٫۹۹۹ و RMS حدود ۵ میلیمتر |
+| مدل آموزشدیده | mAP50 ۰٫۹۷۸ / mAP50-95 ۰٫۸۹۳ |
 | دروازه فریم زنده | ۴۰ حالت، ۱۰۰٪ تشخیص، اختلاف میانه ۹٫۱ میلیمتر |
-| قبل از اصلاح نقشه | RMS ۴۵۹–۴۶۶ میلیمتر، ۰ گذر، ۱ خروج از مسیر |
-| **بعد از اصلاح نقشه** | **۲ گذر، ۰ خروج از مسیر، ۱۰۰٪ تشخیص، RMS ۳۸٫۶ میلیمتر** |
+| دو نهایی YOLO | **۲ گذر، ۰ خروج از مسیر، ۱۰۰٪ تشخیص، RMS ۳۸٫۶ میلیمتر** |
 
 مانع نارنجی از `(0.225, 1.332)` به `(0.20, 1.65)`، کمی بیرون لبه جاده، منتقل
-شد و ماشین اکنون مسیر باز را کامل میپیماید. وزنهای موجود با
-`--epochs 30 --imgsz 320` آموزش دیدهاند؛ پیشفرض `params.TRAIN` برابر ۶۰/۶۴۰ است
-و برای بازتولید باید همان کلیدها را بدهید.
+شد. دوهای قدیمیتر که در آنها مانع مسیر را مسدود میکرد فقط بهصورت محلی نگه
+داشته شدهاند؛ جزئیات در راهنمای فارسی است.
 
-## ۸. گزارش پایان دو
+## ۸. گزارشها و لاگها
 
-در پایان هر دو فایلهای `report.md` و `report.json` نوشته میشوند: سرعت واقعی از
-اختلاف موقعت Supervisor، سرعت فرمانی، نرخ کنترل و بینایی، RSS و پیک GPU، تأخیر
-و نرخ تشخیص YOLO، باقیمانده و پوشش برازش، خطای جانبی و جزئیات هر قطعه.
-شاخصهای ثبتنشده «not recorded» میشوند و حدس زده نمیشوند. بازسازی دوهای قدیمی:
+`report.md` و `report.json` در پایان هر دو نوشته میشوند: سرعت واقعی از اختلاف
+موقعت Supervisor، سرعت فرمانی، نرخ کنترل و بینایی، RSS و پیک GPU، تأخیر و نرخ
+تشخیص YOLO، باقیمانده و پوشش برازش، خطای جانبی و جزئیات قطعهها. شاخصهای
+ثبتنشده `not recorded` میشوند. بازسازی دوهای قدیمی:
 
-```bash
-.venv/Scripts/python.exe tools/run_report.py --all
+```powershell
+.venv\Scripts\python.exe tools\run_report.py --all
 ```
 
-## ۹. ساختار پروژه
+## ۹. عیب‌یابی
+
+| نشانه | راهحل |
+| --- | --- |
+| `python` نمیتواند numpy را وارد کند | از `.venv\Scripts\python.exe` استفاده کنید. |
+| Webots بعد از اجرای batch باز میماند | طبیعی است؛ فایلهای report.md و report.json نوشته شدهاند. در صورت لزوم فرآیند را متوقف کنید. |
+| پنجره viewer باز نمیشود | از `--mode=realtime` با GUI استفاده کنید؛ در headless از عکسها یا دمو استفاده کنید. |
+| تغییرات `.env` اعمال نمیشوند | مطمئن شوید `.env.example` را کپی کرده و نام کلیدها دقیق است. |
+| تصویر دوربین کج است | جهان را پس از تغییر ثوابت دوربین دوباره بسازید. |
+| دمو `FAIL` میگوید | رنگهای صحنه سیاه/سفید را در `tools/demo_line_detection.py` بررسی کنید؛ آستانه اطمینان را کاهش ندهید. |
+
+## ۱۰. ساختار پروژه
 
 | مسیر | نقش |
 | --- | --- |
-| `tools/build_world.py` | تولید جهان و مسیر؛ جدولهای نقشه و ثوابت هندسی |
-| `worlds/test_track.wbt`, `worlds/test_track.path.json` | جهان ساختهشده و همان نقشه بهصورت داده |
-| `controllers/line_follower/` | ادراک، YOLO، کنترل، مسیر، کالیبراسیون، لاگ، گزارش، پنجره زنده و پارامترها |
-| `controllers/line_follower/models/` | وزن segmentation آموزشدیده و `training.json` |
-| `config.py`, `.env.example` | بارگذار تنظیمات و پیشفرضهای مستند |
-| `tools/make_synth_data.py`, `tools/train_yolo.py` | رندر دیتاست و آموزش YOLO |
-| `tools/verify_perception.py`, `tools/check_live_frames.py` | آزمون آفلاین و دروازه شبیهساز به واقعی |
+| `tools/build_world.py` | تولید جهان و مسیر و هندسه نقشه |
+| `worlds/test_track.wbt`, `worlds/test_track.path.json` | جهان ساختهشده و داده مسیر |
+| `controllers/line_follower/` | ادراک، YOLO، کنترل، کالیبراسیون، لاگ، گزارش و viewer |
+| `controllers/line_follower/models/` | وزنها و `training.json` |
+| `config.py`, `.env.example` | بارگذار تنظیمات و پیشفرضها |
+| `tools/make_synth_data.py`, `tools/train_yolo.py` | رندر دیتاست و آموزش |
+| `tools/verify_perception.py`, `tools/check_live_frames.py` | آزمون آفلاین و دروازه انتقال |
+| `tools/demo_line_detection.py` | دموی مقایسه تشخیص روی زمینه سیاه و سفید |
 | `tools/run_report.py` | بازسازی گزارش دوها |
-| `controllers/camera_probe*` | پروبهای توسعه؛ در کنترلر اصلی استفاده نمیشوند ولی اکنون از همان مسیر کالیبرهشده bird's-eye و پنجره زندهٔ `main` استفاده میکنند |
-| `docs/GUIDE_FA.md` | توضیح کامل فارسی مراحل و علت اشکال دوربین |
-| `graphify-out/` | نمودار دانش ذخیرهشده بهصورت HTML/JSON و گزارش |
+| `controllers/camera_probe*` | پروبهای توسعه با همان مسیر کالیبرهشده و viewer |
+| `docs/GUIDE_FA.md` | توضیح کامل فارسی مراحل و اصلاح دوربین |
+| `graphify-out/` | نمودار دانش ذخیرهشده مربوط به قبل از اصلاحات |
 
-## ۱۰. نکات طراحی و محدودیتها
+## ۱۱. نکات طراحی و محدودیتها
 
-- تصمیمگیریمستقیم بر اساس محتوای خام تصویر وجود ندارد؛ عدم قطعیت بهآرامی
-  اطمینان و سرعت را کاهش میدهد.
-- موقعت واقعی و خطای جانبی حقیقی در کنار تخمین مدل ثبت میشوند؛ همین موضوع اشکال
-  قدیمی دوربین را آشکار کرد.
-- اجتناب از مانع جزو اهداف نیست: ماشین از کنار مانع منقلشده رد میشود، نه اینکه
-  آن را تشخیص دهد و دور بزند.
-- `graphify-out/GRAPH_REPORT.md` مربوط به قبل از اصلاحات اخیر است؛ در صورت نیاز
+- تصمیمگیریمستقیم بر اساس پیکسل خام وجود ندارد؛ عدم قطعیت اطمینان و سرعت را
+  بهآرامی کاهش میدهد.
+- موقعت حقیقی در کنار تخمین مدل ثبت میشود؛ همین موضوع اشکال قدیمی دوربین را
+  آشکار کرد.
+- اجتناب از مانع جزو اهداف نیست؛ ماشین از کنار مانع منقلشده رد میشود.
+- `graphify-out/GRAPH_REPORT.md` مربوط به قبل از اصلاحات است؛ در صورت نیاز
   نمودار دانش را دوباره بسازید.
-
-## ۱۱. نمایش تشخیص خط (زمینه سیاه در برابر سفید)
-
-آزمون آفلاین و قطعی مسیر ادراک: همان خط مرکزی دو بار رندر میشود، یکبار با
-زمینه تیره/سیاه و یکبار با زمینه روشن/سفید. هر دو فریم از آشکارساز واقعی
-عبور میکنند، نقطه سبز مرکز خط تشخیصدادهشده را نشان میدهد و اعداد اطمینان،
-انحنا، افست و باقیمانده روی هر پانل نوشته میشوند.
-
-```bash
-.venv/Scripts/python.exe tools/demo_line_detection.py            # پنجره + عکس
-.venv/Scripts/python.exe tools/demo_line_detection.py --no-window
-.venv/Scripts/python.exe tools/demo_line_detection.py --detector yolo --no-window
-```
-
-عکس در `logs/probe/line_detection_demo.png` ذخیره میشود (یا مسیر `--out`).
-عنوان بالا تنها زمانی `PASS` میگوید که هر دو فریم مرکز خط را با اطمینان حداقل
-`VERIFY_MIN_CONFIDENCE` (پیشفرض ۰٫۴۵) پیدا کرده باشند. برای بستن پنجره هر کلیدی
-را بزنید. فریمها مصنوعیاند و Webots اجرا نمیشود؛ این آزمون واکنش مسیر تشخیص
-به روشنایی را بررسی میکند، نه یک دوربین فیزیکی را.
