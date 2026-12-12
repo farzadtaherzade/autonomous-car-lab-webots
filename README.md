@@ -75,6 +75,12 @@ Open `worlds/test_track.wbt` in Webots and press Play. Logs are written to
 `logs/<timestamp>_test_track.path/` with `frames.jsonl`, `summary.md`,
 `run.json`, `report.md` and `report.json`.
 
+**Do not save the world while the simulation is running.** Webots writes the
+robot's current pose, joint positions and velocities into `test_track.wbt`; the
+next run then starts mid-track with a rotated camera view. Use **File → Reload
+World** or close Webots without saving. If the file was saved accidentally,
+restore it with `git restore worlds/test_track.wbt`.
+
 ### Headless run
 
 ```powershell
@@ -208,7 +214,8 @@ are labelled `not recorded`. Backfill older runs with:
 | Webots stays open after a batch run | Expected on this machine; the report is already written. Stop the process if needed. |
 | Viewer window does not open | Use `--mode=realtime` with a GUI; in headless mode use PNG snapshots or the demo. |
 | `.env` edits have no effect | Make sure you copied `.env.example` to `.env` and use the exact key names. |
-| Camera image looks sideways | Regenerate the world after changing camera constants. |
+| Camera image looks sideways after driving | The world was probably saved mid-run. Reload it or `git restore worlds/test_track.wbt`; never save while the simulation is running. |
+| Camera image looks sideways at startup | Regenerate the world after changing camera constants. |
 | Demo reports `FAIL` | Check the black/white scene colours in `tools/demo_line_detection.py`; do not lower the confidence gate. |
 
 ## 10. Project layout
