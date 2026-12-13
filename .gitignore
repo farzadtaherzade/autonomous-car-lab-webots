@@ -24,3 +24,15 @@ graphify-out/cache/
 graphify-out/.graphify_python
 graphify-out/.graphify_root
 graphify-out/cost.json
+
+# C++ build outputs and generated artifacts
+cpp/build/
+cpp/third_party/
+worlds/test_track_cpp.wbt
+*.onnx
+controllers/line_follower_cpp/*.exe
+controllers/line_follower_cpp/*.dll
+controllers/line_follower_cpp/*.pdb
+controllers/line_follower_cpp/*.ilk
+controllers/line_follower_cpp/*.exp
+controllers/line_follower_cpp/*.lib
