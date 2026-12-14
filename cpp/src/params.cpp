@@ -12,6 +12,15 @@ Params Params::load(const Config& config) {
   c.height = config.getInt("CAM_HEIGHT", c.height);
   c.mount_height_m = config.getDouble("CAM_MOUNT_HEIGHT_M", c.mount_height_m);
 
+  auto& e = p.enhance;
+  e.enabled = config.getBool("ENHANCE_ENABLED", e.enabled);
+  e.clip_limit = config.getDouble("ENHANCE_CLIP_LIMIT", e.clip_limit);
+  e.tiles_x = config.getInt("ENHANCE_TILES_X", e.tiles_x);
+  e.tiles_y = config.getInt("ENHANCE_TILES_Y", e.tiles_y);
+  e.unsharp_amount = config.getDouble("ENHANCE_UNSHARP_AMOUNT", e.unsharp_amount);
+  e.unsharp_sigma = config.getDouble("ENHANCE_UNSHARP_SIGMA", e.unsharp_sigma);
+  e.unsharp_radius = config.getInt("ENHANCE_UNSHARP_RADIUS", e.unsharp_radius);
+
   auto& v = p.vehicle;
   v.track_width_m = config.getDouble("VEH_TRACK_WIDTH_M", v.track_width_m);
   v.wheel_radius_m = config.getDouble("VEH_WHEEL_RADIUS_M", v.wheel_radius_m);
@@ -60,6 +69,7 @@ Params Params::load(const Config& config) {
   p.yolo.conf = config.getDouble("YOLO_CONF", p.yolo.conf);
   p.yolo.device = config.get("YOLO_DEVICE", p.yolo.device);
   p.yolo.capture_poses = config.getInt("YOLO_CAPTURE_POSES", p.yolo.capture_poses);
+  p.yolo.class_line = config.getInt("DATA_CLASS_LINE", p.yolo.class_line);
 
   p.logging.root = config.get("LOG_ROOT", p.logging.root);
   p.logging.flush_every = config.getInt("LOG_FLUSH_EVERY", p.logging.flush_every);

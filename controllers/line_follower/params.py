@@ -29,6 +29,17 @@ CAMERA = {
     "mount_height_m": config.get_float("CAM_MOUNT_HEIGHT_M", 0.185),
 }
 
+# --- camera enhancement (CLAHE + unsharp, applied before perception) -------
+ENHANCE = {
+    "enabled": config.get_bool("ENHANCE_ENABLED", True),
+    "clip_limit": config.get_float("ENHANCE_CLIP_LIMIT", 2.0),
+    "tiles_x": config.get_int("ENHANCE_TILES_X", 8),
+    "tiles_y": config.get_int("ENHANCE_TILES_Y", 6),
+    "unsharp_amount": config.get_float("ENHANCE_UNSHARP_AMOUNT", 0.6),
+    "unsharp_sigma": config.get_float("ENHANCE_UNSHARP_SIGMA", 1.0),
+    "unsharp_radius": config.get_int("ENHANCE_UNSHARP_RADIUS", 3),
+}
+
 # --- vehicle ---------------------------------------------------------------
 VEHICLE = {
     "track_width_m": config.get_float("VEH_TRACK_WIDTH_M", 0.32),
@@ -146,6 +157,8 @@ VIEW = {
     "key_quit": config.get_str("VIEW_KEY_QUIT", "q").lower(),
     "key_snapshot": config.get_str("VIEW_KEY_SNAPSHOT", "s").lower(),
     "show_crosshair": config.get_bool("VIEW_SHOW_CROSSHAIR", True),
+    "show_grid": config.get_bool("VIEW_SHOW_GRID", True),
+    "show_enhanced": config.get_bool("VIEW_SHOW_ENHANCED", True),
 }
 
 TIMESTEP_MS = config.get_int("TIMESTEP_MS", 16)

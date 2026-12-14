@@ -79,6 +79,9 @@ void RunLogger::step(const FrameRow& row) {
   record["infer_ms"] = optionalJson(row.infer_ms);
   record["rss_mb"] = optionalJson(row.rss_mb);
   record["v_true"] = optionalJson(row.v_true);
+  record["enhance_ms"] = row.enhance_ms;
+  record["clahe_delta"] = row.clahe_delta;
+  record["sharpness"] = row.sharpness;
   jsonl_ << record.dump() << "\n";
   if (steps_ % flush_every_ == 0) jsonl_.flush();
 }

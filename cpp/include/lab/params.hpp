@@ -16,6 +16,16 @@ struct CameraParams {
   double mount_height_m{0.185};
 };
 
+struct EnhanceParams {
+  bool enabled{true};
+  double clip_limit{2.0};
+  int tiles_x{8};
+  int tiles_y{6};
+  double unsharp_amount{0.6};
+  double unsharp_sigma{1.0};
+  int unsharp_radius{3};
+};
+
 struct VehicleParams {
   double track_width_m{0.32};
   double wheel_radius_m{0.05};
@@ -68,6 +78,7 @@ struct YoloParams {
   double conf{0.25};
   std::string device{"cuda"};
   int capture_poses{40};
+  int class_line{0};  // DATA_CLASS_LINE
 };
 
 struct LoggingParams {
@@ -126,6 +137,7 @@ struct Paths {
 
 struct Params {
   CameraParams camera;
+  EnhanceParams enhance;
   VehicleParams vehicle;
   BirdseyeParams birdseye;
   SegmentationParams segmentation;

@@ -27,7 +27,9 @@ graphify-out/cost.json
 
 # C++ build outputs and generated artifacts
 cpp/build/
+cpp/build_no_yolo/
 cpp/third_party/
+build_tools/                 # downloaded ONNX Runtime / OpenCV toolchains
 worlds/test_track_cpp.wbt
 *.onnx
 controllers/line_follower_cpp/*.exe

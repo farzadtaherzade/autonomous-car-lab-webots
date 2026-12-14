@@ -17,6 +17,7 @@
 #include "lab/math_constants.hpp"
 #include "lab/birdseye.hpp"
 #include "lab/calibration.hpp"
+#include "lab/camera_enhance.hpp"
 #include "lab/config.hpp"
 #include "lab/control.hpp"
 #include "lab/hud.hpp"
@@ -27,6 +28,9 @@
 #include "lab/sha256.hpp"
 #include "lab/track.hpp"
 #include "lab/webots_iface.hpp"
+#if defined(LAB_ENABLE_YOLO)
+#include "lab/yolo.hpp"
+#endif
 
 namespace fs = std::filesystem;
 using nlohmann::ordered_json;
@@ -137,6 +141,40 @@ void writePpm(const fs::path& path, const std::vector<uint8_t>& frame,
   out.write(reinterpret_cast<const char*>(frame.data()), frame.size());
 }
 
+#if defined(LAB_ENABLE_YOLO)
+// Python loads .pt weights; the C++ port runs the exported ONNX graph.
+// Resolve in order: the --model path itself if it is .onnx, then a sibling
+// .onnx next to a .pt path, then cpp/models/line_yolov8n_seg.onnx.
+// Returns an empty path when nothing exists (caller reports an error).
+fs::path resolveOnnxModel(const fs::path& requested, const fs::path& root) {
+  if (!requested.empty() && requested.extension() == ".onnx" &&
+      fs::is_regular_file(requested)) {
+    return requested;
+  }
+  if (!requested.empty() && requested.extension() == ".pt") {
+    fs::path sibling = requested;
+    sibling.replace_extension(".onnx");
+    if (fs::is_regular_file(sibling)) return sibling;
+  }
+  const fs::path bundled = root / "cpp" / "models" / "line_yolov8n_seg.onnx";
+  if (fs::is_regular_file(bundled)) return bundled;
+  return {};
+}
+
+std::string fileHash16(const fs::path& path) {
+  lab::Sha256 digest;
+  std::ifstream in(path, std::ios::binary);
+  if (!in) return {};
+  std::vector<char> buffer(1 << 16);
+  while (in) {
+    in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+    const std::streamsize got = in.gcount();
+    if (got > 0) digest.update(buffer.data(), static_cast<size_t>(got));
+  }
+  return digest.hex().substr(0, 16);
+}
+#endif
+
 std::string sourceHash(const fs::path& root) {
   lab::Sha256 digest;
   const fs::path controller = root / "controllers" / "line_follower";
@@ -201,6 +239,13 @@ ordered_json paramsJson(const Params& p) {
                     {"wheel_speed_limit_mps", p.control.wheel_speed_limit_mps}};
   out["yolo"] = {{"imgsz", p.yolo.imgsz}, {"conf", p.yolo.conf},
                  {"device", p.yolo.device}, {"capture_poses", p.yolo.capture_poses}};
+  out["enhance"] = {{"enabled", p.enhance.enabled},
+                     {"clip_limit", p.enhance.clip_limit},
+                     {"tiles_x", p.enhance.tiles_x},
+                     {"tiles_y", p.enhance.tiles_y},
+                     {"unsharp_amount", p.enhance.unsharp_amount},
+                     {"unsharp_sigma", p.enhance.unsharp_sigma},
+                     {"unsharp_radius", p.enhance.unsharp_radius}};
   out["logging"] = {{"root", p.logging.root},
                     {"flush_every", p.logging.flush_every},
                     {"debug_frame_every", p.logging.debug_frame_every}};
@@ -230,7 +275,10 @@ double pyRound(double value, int digits) {
 std::vector<std::string> hudLines(const Args& args, const std::string& project,
                                   const std::string& world, const std::string& source,
                                   const CameraMeta& meta, double confidence,
-                                  double error, double progress, const std::string& status) {
+                                  double error, double progress, const std::string& status,
+                                  const PerceptionResult* result,
+                                  const EnhanceStats& enhance_stats,
+                                  double vision_ms, double frame_ms) {
   std::ostringstream camera;
   camera << "camera: mount " << meta.mount[0] << " " << meta.mount[1] << " "
          << meta.mount[2] << " p/r/y " << std::fixed << std::setprecision(1)
@@ -239,6 +287,17 @@ std::vector<std::string> hudLines(const Args& args, const std::string& project,
   tracking << "conf " << std::fixed << std::setprecision(3) << confidence
            << " err " << std::setprecision(1) << error * 1000.0
            << " mm progress " << progress << " m";
+  if (result && result->detection) {
+    tracking << " · det " << std::setprecision(3) << result->detection->det_conf
+             << " · mask " << result->detection->mask_px << " px"
+             << " · infer " << std::setprecision(1) << result->detection->infer_ms
+             << " ms";
+  }
+  tracking << " · enh " << std::setprecision(1) << enhance_stats.enhance_ms
+           << " ms · clahe d " << enhance_stats.clahe_delta
+           << " · sharp " << std::setprecision(2) << enhance_stats.sharpness
+           << " · vision " << std::setprecision(1) << vision_ms
+           << " ms · frame " << frame_ms << " ms";
   return {"Autonomous Car Vision Lab", "project: " + project, "world: " + world,
           "controller: line_follower · detector: " + args.detector,
           "source: " + source, camera.str(), tracking.str(), "status: " + status};
@@ -306,6 +365,56 @@ int main(int argc, char** argv) {
     std::cerr << "[program] WARNING: old autonomous-car-lab copy detected\n";
   }
 
+  std::string model_path_str;
+  std::string model_hash;
+  std::string detector_device;
+  double warm_up_ms_value = 0.0;
+  ordered_json detector_info = ordered_json::object();
+#if defined(LAB_ENABLE_YOLO)
+  std::unique_ptr<Yolo> detector;
+#endif
+  const bool detector_requested = args.detector == "yolo";
+  if (detector_requested) {
+#if defined(LAB_ENABLE_YOLO)
+    const fs::path onnx = resolveOnnxModel(args.model, root);
+    if (onnx.empty()) {
+      std::cerr << "[yolo] --detector yolo requested but no ONNX model found near "
+                << args.model.string() << "\n";
+      return 1;
+    }
+    std::shared_ptr<YoloBackend> backend = makeOnnxRuntimeBackend();
+    if (!backend) backend = makeOpenCvDnnBackend();
+    detector = std::make_unique<Yolo>(onnx.string(), params.yolo.imgsz, params.yolo.conf,
+                                      params.yolo.class_line, backend);
+    if (!detector->valid()) {
+      std::cerr << "[yolo] " << detector->error() << "\n";
+      return 1;
+    }
+    std::vector<uint8_t> black(static_cast<size_t>(params.camera.width) *
+                               params.camera.height * 3,
+                               0);
+    warm_up_ms_value = detector->warm_up(black.data(), params.camera.width,
+                                         params.camera.height);
+    model_path_str = onnx.string();
+    model_hash = fileHash16(onnx);
+    detector_device = backend->name();
+    detector_info["device"] = detector_device;
+    detector_info["weights"] = model_path_str;
+    detector_info["model_hash"] = model_hash;
+    std::error_code size_ec;
+    const auto bytes = fs::file_size(onnx, size_ec);
+    detector_info["model_mb"] =
+        pyRound(size_ec ? 0.0 : static_cast<double>(bytes) / 1e6, 2);
+    detector_info["warm_up_ms"] = pyRound(warm_up_ms_value, 2);
+    std::cout << "[yolo] backend " << detector_device << " · weights " << model_hash
+              << " · warm-up " << pyRound(warm_up_ms_value, 2) << " ms\n";
+#else
+    std::cerr << "[yolo] this build was compiled without LAB_BUILD_YOLO=ON; "
+                 "rebuild with -DLAB_BUILD_YOLO=ON\n";
+    return 1;
+#endif
+  }
+
   ordered_json logger_meta;
   logger_meta["controller"] = "line_follower";
   logger_meta["world"] = world_path;
@@ -322,14 +431,20 @@ int main(int argc, char** argv) {
       {"capture_frame", args.capture_frame}, {"capture_only", args.capture_only},
       {"no_reset", args.no_reset}};
   logger_meta["course_points"] = static_cast<int>(course.points().size() / 2);
-  logger_meta["detector_info"] = ordered_json::object();
-  logger_meta["device"] = nullptr;
+  logger_meta["detector_info"] = detector_info;
+  logger_meta["device"] = detector_requested
+                              ? ordered_json(detector_device)
+                              : ordered_json(nullptr);
   logger_meta["memory_baseline_mb"] = nullptr;
   logger_meta["memory_after_model_mb"] = nullptr;
   logger_meta["memory_end_mb"] = nullptr;
-  logger_meta["model"] = nullptr;
-  logger_meta["model_hash"] = nullptr;
-  logger_meta["warm_up_ms"] = nullptr;
+  logger_meta["model"] = detector_requested ? ordered_json(model_path_str)
+                                             : ordered_json(nullptr);
+  logger_meta["model_hash"] = detector_requested ? ordered_json(model_hash)
+                                                 : ordered_json(nullptr);
+  logger_meta["warm_up_ms"] = detector_requested
+                                  ? ordered_json(pyRound(warm_up_ms_value, 2))
+                                  : ordered_json(nullptr);
   logger_meta["params"] = paramsJson(params);
   logger_meta["detector"] = args.detector;
   logger_meta["timestep_ms"] = api.basicTimeStep();
@@ -396,8 +511,20 @@ int main(int argc, char** argv) {
       }
 
       const auto vision_start = std::chrono::steady_clock::now();
-      PerceptionResult result = perceive(frame.data(), bev, prior,
-                                         params.segmentation, params.fit);
+      // Enhancement inside the vision timing: the enhanced frame feeds both
+      // perception and (when enabled) the viewer, mirroring Python.
+      const EnhanceStats enhance_stats =
+          enhanceFrame(frame, width, height, params.enhance);
+      PerceptionResult result;
+#if defined(LAB_ENABLE_YOLO)
+      if (detector) {
+        result = perceiveYolo(frame.data(), width, height, *detector, bev, prior,
+                              params.fit);
+      } else
+#endif
+      {
+        result = perceive(frame.data(), bev, prior, params.segmentation, params.fit);
+      }
       const double vision_ms = std::chrono::duration<double, std::milli>(
           std::chrono::steady_clock::now() - vision_start).count();
       ControlResult command = lab::command(result.fit, result.fit.confidence,
@@ -461,14 +588,23 @@ int main(int argc, char** argv) {
       row.x = pyRound(x, 4);
       row.z = pyRound(z, 4);
       row.yaw = pyRound(yaw, 4);
+      if (result.detection) {
+        row.det_conf = pyRound(result.detection->det_conf, 4);
+        row.mask_px = result.detection->mask_px;
+        row.infer_ms = pyRound(result.detection->infer_ms, 3);
+      }
       row.coverage = pyRound(result.fit.coverage, 4);
+      row.enhance_ms = pyRound(enhance_stats.enhance_ms, 3);
+      row.clahe_delta = pyRound(enhance_stats.clahe_delta, 4);
+      row.sharpness = pyRound(enhance_stats.sharpness, 4);
       row.v_true = v_true ? std::optional<double>(pyRound(*v_true, 4))
                           : std::nullopt;
       logger.step(row);
 
       if (hud.enabled() && step % std::max(1, params.hud.every) == 0) {
         hud.show(hudLines(args, root.filename().string(), world_name, source, meta,
-                          result.fit.confidence, result.fit.c, progress_s, status),
+                          result.fit.confidence, result.fit.c, progress_s, status,
+                          &result, enhance_stats, vision_ms, frame_ms),
                   status == "START POSE RESET");
       }
       if (params.sim.status_every && step % params.sim.status_every == 0) {

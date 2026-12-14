@@ -12,20 +12,23 @@ inherently run-dependent.
 | Area | Python | C++ | Status |
 | --- | --- | --- | --- |
 | Camera decode, calibration, start guard | yes | yes | parity |
+| Camera enhancement (CLAHE + unsharp, 640x480) | yes | yes | parity (golden test, exact to 1 gray level) |
 | Bird's-eye warp + luminance | yes | yes | parity (golden test) |
 | EM line model, centre points, IRLS fit | yes | yes | parity (golden test) |
 | Pure-pursuit control | yes | yes | parity (headless RMS identical) |
 | Course projection, `frames.jsonl`/`run.json`/`summary.md` | yes | yes | parity (27 fields) |
 | `report.md`/`report.json` + `run_report` tool | yes | yes | parity (deep-diff clean except timing/RSS) |
 | Webots HUD (Supervisor labels) | yes | yes | implemented; GUI-only, not verified headless |
-| OpenCV live viewer window | yes | no | **not ported** (no OpenCV C++ on this machine) |
-| YOLO segmentation inference | yes (PyTorch/Ultralytics, CUDA) | reserved (`LAB_BUILD_YOLO`) | **not built** — needs OpenCV C++ + ONNX export |
+| Live camera viewer (raw/enhanced/mask panels, grid + crosshair, overlays) | yes (OpenCV GUI) | no | **not ported** (no OpenCV C++ GUI on this machine); detection/status/timing are on the Webots HUD in both |
+| YOLO segmentation inference | yes (PyTorch/Ultralytics, CUDA) | yes (ONNX Runtime CPU) | parity verified (offline + 200-step Webots) |
 | YOLO training, synthetic dataset generation, live-frame gate | yes | no | stays Python by design |
-| `build_world`, `verify_perception`, `demo_line_detection` tools | yes | reserved (`LAB_BUILD_TOOLS`) | **not built** — same OpenCV blocker |
+| `build_world`, `verify_perception`, `demo_line_detection` tools | yes | reserved (`LAB_BUILD_TOOLS`) | **not built** — OpenCV C++ ABI blocker |
 
 The default `SIM_DETECTOR_DEFAULT=classical`, so the shipped C++ controller
-drives identically to Python for normal runs. `--detector yolo` is accepted by
-the CLI but falls back with a warning when the YOLO build is disabled.
+drives identically to Python for normal runs. `--detector yolo` works when the
+controller is built with `-DLAB_BUILD_YOLO=ON` (requires the ONNX Runtime
+package and `cpp/models/line_yolov8n_seg.onnx`); without it the controller
+exits with a clear message instead of silently falling back.
 
 ## 2. Architecture
 
@@ -35,6 +38,8 @@ Module mapping (same names as Python):
 | --- | --- | --- |
 | `config.py` | `lab::Config` | `.env` parser, `*_` prefix precedence, typed getters |
 | `params.py` | `lab::Params` structs | POD groups; loaded once at startup |
+| `camera_enhance.py` | `lab::enhanceFrame` | hand-written CLAHE + unsharp, float32 LUT, identical arithmetic order |
+| `yolo_perception.py` | `lab::Yolo` + `lab::perceiveYolo` | ONNX Runtime C API + hand-written letterbox/decode/NMS/mask (no OpenCV C++ ABI dependency) |
 | `track.py` | `lab::Course` | `fromJson`, `project(x,z)`; same `argmin` tie order |
 | `perception.Birdseye` | `lab::Birdseye` | precomputed `u0/u1/v0/v1/du/dv/valid`, bilinear gather |
 | `perception.line_posterior` | `lab::linePosterior` | EM, log-sum-exp, percentile init |
@@ -71,11 +76,26 @@ vision pass ~4x slower (57 ms) than the optimised build (12 ms).
 | vision_fps | 71.81 | 83.56 | +16% |
 | process RSS (mean) | 46.30 MB | not recorded | C++ does not sample RSS |
 
+Those figures are for the **classical** detector without enhancement (the
+original baseline). With camera enhancement enabled (the new default) over
+200 steps: C++ `enhance_ms` mean **26.2 ms**, Python **47.5 ms**; the enhanced
+RMS cross-track is **6.263 mm in both**, with every tracked field (conf,
+coverage, residual, fit error, progress, mu, clahe_delta, sharpness) matching
+to its rounding unit.
+
+YOLO detection timing (200 steps, first 60 for CPU Python): C++ ONNX Runtime
+CPU `infer_ms` mean **53.3 ms**, Python CUDA **25.6 ms**, Python CPU **40.9 ms**.
+The C++ YOLO path is CPU-only by design (ONNX Runtime C API); Python uses CUDA
+when available. Warm-up: C++ ~56 ms (ORT CPU) vs Python ~8.2 s (CUDA init) or
+~6.6 s (CPU). `det_conf`/`mask_px` means match to 3 decimals across both
+runtimes (0.863 vs 0.863; 26529 vs 26530 px).
+
 Caveats: `control_period_ms` includes Webots `step()` wall time and scheduler
-noise, so it is not a pure controller cost. The C++ binary is ~0.9 MB
-(Release) vs the Python interpreter + NumPy stack (~46 MB RSS at runtime).
-No GPU path exists in C++: the Python YOLO backend runs on CUDA when
-available, which is a feature the C++ port does not replicate (see §7).
+noise, so it is not a pure controller cost. The C++ binary is ~0.9 MB for the
+classical build; the Python interpreter + NumPy stack uses ~46 MB RSS. The
+enhancement is deliberately bit-exact between Python and C++ at the cost of
+Python speed (~47 ms/frame in the venv); the operator can disable it with
+`ENHANCE_ENABLED=false` to restore the original timings.
 
 ## 4. Syntax and structure differences
 
@@ -114,36 +134,57 @@ available, which is a feature the C++ port does not replicate (see §7).
 ## 6. Parity results
 
 Golden fixtures (`tools/dump_golden.py` → `cpp/tests/fixtures/`, generated
-from 5 synthetic scenes) compare the C++ `perceive()` against frozen Python
-outputs:
+from 5 synthetic scenes) compare the C++ enhancement + `perceive()` against
+frozen Python outputs. The harness feeds the **raw** frame to both sides: each
+implementation enhances it with its own code, then perceives — so the test
+proves the two enhancement implementations agree as well as the perception
+chain:
 
 | Check | Tolerance | Worst observed |
 | --- | --- | --- |
-| posterior max abs delta | 5e-4 | 2.4e-4 |
-| fit `a`, `b` | 1e-5 | 2.2e-7 |
-| fit `c` | 1e-6 m | 3.6e-8 m |
+| posterior max abs delta | 5e-4 | 1.5e-4 |
+| fit `a`, `b` | 1e-5 | 5.5e-7 |
+| fit `c` | 1e-6 m | 8.2e-8 m |
 | residual | 1e-6 m | < 1e-8 m |
-| confidence | 1e-4 | 4.3e-9 |
+| confidence | 1e-4 | 4.0e-8 |
+| 5 golden cases | 0 failures | all PASS |
 
-Headless Webots (200 steps, same start): RMS cross-track **4.644 mm** in both
-implementations; `report.json` deep-diffs clean except timing/RSS (excluded)
-and `run.directory`; `cross_track_mm.mean` differs by 1e-4 mm (float rounding
-order). `run_report` regenerating a Python run directory reproduces the
-Python `report.json` except the same two last-digit fields and the
-`detection None` vs `not recorded` wording in `report.md`.
+Offline YOLO parity (`tools/check_yolo_parity.py` → `cpp/build/yolo_parity`,
+straight + curved synthetic frames): `det_conf` within **4e-4**, `mask_px`
+within 120 px, fit confidence within **4e-4**; per-pixel mask agreement is
+>99.9% (ORT conv vs torch differ in the last bits, flipping a handful of
+boundary pixels). Mean-absolute and flip-count gates are used instead of a
+max-pixel gate for this reason.
+
+Headless Webots (200 steps, same start): classical RMS cross-track **4.644 mm**
+in both implementations pre-enhancement and **6.263 mm** in both after
+enhancement; `report.json` deep-diffs clean except timing/RSS (excluded) and
+`run.directory`; `cross_track_mm.mean` differs by 1e-4 mm (float rounding
+order). A 200-step `--detector yolo` run on each side had 100% detection rate,
+mean `det_conf` 0.863 in both and mean `mask_px` within 1 px. `run_report`
+regenerating a Python run directory reproduces the Python `report.json`
+except the same two last-digit fields and the `detection None` vs
+`not recorded` wording in `report.md`.
 
 ## 7. Trade-offs and limitations
 
-- **YOLO/GPU**: Python trains and runs YOLOv8-seg on CUDA; C++ would run the
-  exported ONNX graph on CPU via OpenCV DNN. That is a real capability and
-  speed loss, accepted because the classical detector is the default and the
-  project has no OpenCV C++ toolchain installed. Training stays Python.
-- **Viewer**: the OpenCV live window is not ported; the Webots HUD and console
-  banner carry the same program information.
-- **Build complexity**: C++ needs CMake/Ninja + FetchContent (Eigen, JSON) and
-  a Webots-matched MinGW; Python needs only the venv. MinGW ABI mismatches
+- **YOLO/GPU**: Python trains and runs YOLOv8-seg on CUDA; C++ runs the same
+  weights exported to ONNX on CPU via ONNX Runtime's C API. Detection outputs
+  match, but CUDA remains faster (~26 ms vs ~53 ms per frame). The ONNX export
+  (`cpp/models/line_yolov8n_seg.onnx`, gitignored) is produced from the tracked
+  `.pt` with opset 11/dynamic axes. OpenCV DNN was deliberately dropped: the
+  official Windows OpenCV import library is MSVC-built and cannot link against
+  the Webots MinGW toolchain. Training stays Python.
+- **Viewer**: the OpenCV live window (raw/enhanced/mask panels, grid and
+  crosshair) is not ported; the Webots HUD and console banner carry detection
+  numbers, camera status, program identity and timing stats in both.
+- **Build complexity**: the classical C++ build needs CMake/Ninja +
+  FetchContent (Eigen, JSON) and a Webots-matched MinGW; Python needs only the
+  venv. The YOLO build additionally needs the ONNX Runtime package
+  (`build_tools/onnxruntime-win-x64-*/`, gitignored). MinGW ABI mismatches
   against `CppController.dll` are the main fragility (mitigated by the C API
-  fallback).
+  fallback). The `-D_stdcall=__stdcall` compile define is required because the
+  ORT header uses MSVC's `_stdcall` spelling (applied automatically by CMake).
 - **Determinism**: EM/IRLS results match to ~1e-7; timing/RSS are
   non-deterministic in both implementations and excluded from parity.
 - **RNG parity**: synthetic-scene noise (NumPy PCG64) is not reproduced
@@ -153,16 +194,28 @@ Python `report.json` except the same two last-digit fields and the
 ## 8. Reproduction
 
 ```powershell
-# Build + golden test
+# Build + golden test (classical)
 .venv\Scripts\cmake.exe -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAB_BUILD_TESTS=ON -DLAB_BUILD_RUN_REPORT=ON ...
 .venv\Scripts\cmake.exe --build cpp/build
 cpp\build\test_perception.exe cpp\tests\fixtures
+
+# Regenerate goldens after a perception/enhancement change
+.venv\Scripts\python.exe tools\dump_golden.py
+
+# YOLO build (needs ORT under build_tools/, ONNX model under cpp/models/)
+.venv\Scripts\cmake.exe -S cpp -B cpp/build -DLAB_BUILD_YOLO=ON ...
+cpp\build\yolo_parity.exe cpp\models\line_yolov8n_seg.onnx <frame.ppm> <prefix>
+.venv\Scripts\python.exe tools\check_yolo_parity.py
 
 # Headless parity (200 steps, both controllers)
 .venv\Scripts\cmake.exe -P cpp/cmake/make_cpp_world.cmake
 $env:LINE_FOLLOWER_ARGS = "--max-steps 200 --tag cppcheck"
 & "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track_cpp.wbt
+$env:LINE_FOLLOWER_ARGS = "--max-steps 200 --tag pycheck"
+& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
 ```
 
 Full Course runs (`--max-steps 1500`) were not completed in this comparison;
-the 200-step runs above are the parity evidence.
+the 200-step runs above are the parity evidence. The C++ live Viewer and the
+Phase-3 tools (`build_world`, `verify_perception`, `demo_line_detection`)
+remain Python-only.

@@ -36,12 +36,20 @@ class LiveViewer:
         self._warned = False
 
     def show(self, frame_bgr: np.ndarray, result: dict, camera_meta: dict,
-             timing: dict, program: dict | None = None) -> bool:
-        """Draw one frame; return True when the user asked to stop the run."""
+             timing: dict, program: dict | None = None,
+             raw_frame: np.ndarray | None = None,
+             enhance_stats: dict | None = None) -> bool:
+        """Draw one frame; return True when the user asked to stop the run.
+
+        ``frame_bgr`` is the enhanced frame (what perception saw);
+        ``raw_frame`` is the unmodified camera frame shown beside it when
+        ``show_enhanced`` is set.
+        """
         if not self._enabled:
             return False
         try:
-            canvas = self._compose(frame_bgr, result, camera_meta, timing, program)
+            canvas = self._compose(frame_bgr, result, camera_meta, timing, program,
+                                   raw_frame, enhance_stats)
             cv2.imshow(self.cfg["window_name"], canvas)
             key = cv2.waitKey(1) & 0xFF
             if key == 27 or key == ord(self.key_quit):
@@ -65,7 +73,8 @@ class LiveViewer:
         self._enabled = False
 
     # -- internals ---------------------------------------------------------
-    def _compose(self, frame_bgr, result, camera_meta, timing, program=None):
+    def _compose(self, frame_bgr, result, camera_meta, timing, program=None,
+                 raw_frame=None, enhance_stats=None):
         cfg = self.cfg
         left = np.asarray(frame_bgr, dtype=np.uint8).copy()
         h, w = left.shape[:2]
@@ -75,10 +84,18 @@ class LiveViewer:
 
         roi_y = int(h * 0.55)
         guide_x = w // 2
+        if cfg.get("show_grid", True):
+            grid_colour = tuple(c // 3 for c in self._color("color_text"))
+            for gx in range(w // 4, w, w // 4):
+                cv2.line(left, (gx, 0), (gx, h), grid_colour, 1)
+            for gy in range(h // 4, h, h // 4):
+                cv2.line(left, (0, gy), (w, gy), grid_colour, 1)
         cv2.line(left, (0, roi_y), (w, roi_y), self._color("color_roi"), 1)
         cv2.line(left, (guide_x, roi_y), (guide_x, h), self._color("color_guide"), 2)
         if cfg["show_crosshair"]:
             cv2.drawMarker(left, (guide_x, roi_y), self._color("color_accent"),
+                           cv2.MARKER_CROSS, 12, 1)
+            cv2.drawMarker(left, (guide_x, h // 2), self._color("color_accent"),
                            cv2.MARKER_CROSS, 12, 1)
 
         white = self._line_mask(result, (w, h))
@@ -143,8 +160,23 @@ class LiveViewer:
                       else self._color("color_primary"))
             self._text(left, lines, x, y4, colour)
 
+        if enhance_stats is not None:
+            self._text(left, [
+                f"enh {enhance_stats.get('enhance_ms', 0.0):.1f} ms   "
+                f"clahe d {enhance_stats.get('clahe_delta', 0.0):.1f}   "
+                f"sharp {enhance_stats.get('sharpness', 0.0):.2f}",
+            ], x, int(cfg["block3_y"]) - gap, self._color("color_accent"))
+
         right = cv2.cvtColor(white, cv2.COLOR_GRAY2BGR)
-        canvas = np.hstack((left, right))
+        panels = [left, right]
+        if cfg.get("show_enhanced", True) and raw_frame is not None:
+            raw = np.asarray(raw_frame, dtype=np.uint8).copy()
+            if raw.shape[:2] != (h, w):
+                raw = cv2.resize(raw, (w, h))
+            self._text(raw, ["RAW"], x, y1, self._color("color_accent"))
+            self._text(left, ["ENHANCED"], x, y1, self._color("color_accent"))
+            panels = [raw, left, right]
+        canvas = np.hstack(panels)
         scale = float(cfg["panel_scale"])
         if abs(scale - 1.0) > 1e-6:
             canvas = cv2.resize(canvas, None, fx=scale, fy=scale)

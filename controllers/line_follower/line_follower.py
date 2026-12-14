@@ -47,6 +47,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import calibration                     # noqa: E402
+import camera_enhance as enhance_lib   # noqa: E402
 import control as control_lib          # noqa: E402
 import logger as logger_lib            # noqa: E402
 import params as P                     # noqa: E402
@@ -202,7 +203,10 @@ def teleport_to_start(self_node, translation_field, rotation_field,
 
 
 def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
-              progress_m: float, status: str) -> list[str]:
+              progress_m: float, status: str,
+              detection: dict | None = None,
+              enhance_stats: dict | None = None,
+              timing: dict | None = None) -> list[str]:
     """Compact program/tracking lines for the supervisor HUD."""
     mount = camera_meta.get("mount", (0.0, 0.0, 0.0))
     if fit is None:
@@ -210,6 +214,17 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
     else:
         tracking = (f"conf {fit['confidence']:.3f} · err {fit['c'] * 1000:+.1f} mm · "
                     f"progress {progress_m:.2f} m")
+    if detection:
+        tracking += (f" · det {detection.get('det_conf', 0.0):.3f} · "
+                     f"mask {detection.get('mask_px', 0)} px · "
+                     f"infer {detection.get('infer_ms', 0.0):.1f} ms")
+    if enhance_stats:
+        tracking += (f" · enh {enhance_stats.get('enhance_ms', 0.0):.1f} ms · "
+                     f"clahe d {enhance_stats.get('clahe_delta', 0.0):.1f} · "
+                     f"sharp {enhance_stats.get('sharpness', 0.0):.2f}")
+    if timing:
+        tracking += (f" · vision {timing.get('vision_ms', 0.0):.1f} ms · "
+                     f"frame {timing.get('frame_ms', 0.0):.1f} ms")
     return [
         "Autonomous Car Vision Lab",
         f"project: {program['project']}",
@@ -462,7 +477,8 @@ def main(argv):
         root=PROJECT / P.LOGGING["root"],
         params={"camera": P.CAMERA, "vehicle": P.VEHICLE, "birdseye": P.BIRDSEYE,
                 "segmentation": P.SEGMENTATION, "fit": P.FIT, "control": P.CONTROL,
-                "yolo": P.YOLO, "report": P.REPORT},
+                "yolo": P.YOLO, "report": P.REPORT,
+                "enhance": P.ENHANCE},
         meta={
             "controller": "line_follower",
             "world": world_path,
@@ -564,6 +580,11 @@ def main(argv):
                 if args.capture_only:
                     stop_reason = "capture-only"
                     break
+            # Enhancement runs inside the vision timing: the enhanced frame
+            # feeds both perception and the viewer, so the timing (and the
+            # picture) honestly include its cost.
+            raw_frame = frame
+            frame, enhance_stats = enhance_lib.enhance(frame, P.ENHANCE)
             # هر دو آشکارساز خروجی یکسانی میدهند؛ کنترل و لاگر تفاوتی نمیدانند.
             if detector is None:
                 result = perception_lib.perceive(frame, bev, prior,
@@ -638,6 +659,9 @@ def main(argv):
                 "infer_ms": detection.get("infer_ms") if detector else None,
                 "rss_mb": rss_mb,
                 "v_true": round(v_true, 4) if v_true is not None else None,
+                "enhance_ms": round(enhance_stats["enhance_ms"], 3),
+                "clahe_delta": round(enhance_stats["clahe_delta"], 4),
+                "sharpness": round(enhance_stats["sharpness"], 4),
                 "x": round(x, 4),
                 "z": round(z, 4),
                 "yaw": round(yaw, 4),
@@ -651,12 +675,17 @@ def main(argv):
                     frame, result, camera_meta,
                     {"vision_ms": vision_ms, "frame_ms": frame_ms},
                     program={**program, "status": status,
-                             "step": step, "progress_m": progress_s}):
+                             "step": step, "progress_m": progress_s},
+                    raw_frame=raw_frame, enhance_stats=enhance_stats):
                 stop_reason = "viewer-quit"
                 break
 
             if hud is not None and step % max(1, int(P.HUD["every"])) == 0:
-                hud.show(hud_lines(program, camera_meta, fit, progress_s, status),
+                hud.show(hud_lines(program, camera_meta, fit, progress_s, status,
+                                   detection if detector else None,
+                                   enhance_stats,
+                                   {"vision_ms": vision_ms,
+                                    "frame_ms": frame_ms}),
                          warning=guard["action"] == "reset" and step < 20)
 
             if P.SIM["status_every"] and step % int(P.SIM["status_every"]) == 0:

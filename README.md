@@ -92,23 +92,45 @@ $env:PATH = "$PWD\.venv\Scripts;C:\Program Files\Webots\msys64\ucrt64\bin;$env:P
 Webots sometimes stays alive after the controller finishes in `--batch` mode.
 The report files are already written when that happens.
 
-### Live camera viewer
+### Live camera viewer and camera enhancement
 
 Add `--viewer` to `LINE_FOLLOWER_ARGS`, or set `VIEW_ENABLED=true` in `.env`,
 and use a real-time Webots GUI run (`--mode=realtime`). The window
-**Autonomous Car - Vision Lab** shows the raw camera with tracking numbers on
-the left and the detected line in white on black on the right. Press `q`/`ESC`
+**Autonomous Car - Vision Lab** shows three panels: the raw camera, the
+enhanced camera (labelled ENHANCED), and the detected line in white on black.
+Every panel has a grid and crosshair; the tracking overlay carries detection
+numbers, camera status, program identity and timing stats. Press `q`/`ESC`
 to stop the run, `s` to save a PNG into `VIEW_SNAPSHOT_DIR`. If the GUI is
 unavailable the viewer disables itself with a warning and the car keeps driving.
+
+The enhanced frame is what perception actually sees — contrast (CLAHE) and
+sharpness (unsharp mask) are applied before detection in both Python and C++.
+Resolution stays 640x480. Tune or switch it off in `.env` (defaults shown):
+
+```ini
+ENHANCE_ENABLED=true
+ENHANCE_CLIP_LIMIT=2.0
+ENHANCE_TILES_X=8
+ENHANCE_TILES_Y=6
+ENHANCE_UNSHARP_AMOUNT=0.6
+ENHANCE_UNSHARP_SIGMA=1.0
+ENHANCE_UNSHARP_RADIUS=3
+VIEW_SHOW_GRID=true
+VIEW_SHOW_ENHANCED=true
+```
+
+Set `ENHANCE_ENABLED=false` to restore the original raw-camera behaviour.
 
 ### Program information and startup guard
 
 The controller now shows what is running in four places:
 
 - **Webots HUD** — project, actual world file, controller/detector, source hash,
-  camera mount and tracking status in the top-left of the 3D view.
-- **Viewer block** — the same program/world/guard/status information in the
-  OpenCV window when `--viewer` is enabled.
+  camera mount, tracking status, detection numbers (`det_conf`, `mask_px`,
+  `infer_ms`), camera/exposure status and timing stats (`vision_ms`, `frame_ms`,
+  `enhance_ms`, CLAHE delta, sharpness) in the top-left of the 3D view.
+- **Viewer block** — the same program/world/guard/status/detection/timing
+  information in the OpenCV window when `--viewer` is enabled.
 - **Console banner** — printed at startup, including the full world path.
 - **Periodic status** — every `SIM_STATUS_EVERY` steps (default 200).
 
@@ -136,7 +158,8 @@ Configuration groups in `.env`:
 | `SEG_*`, `FIT_*`, `CTRL_*` | line model, robust fit, pure-pursuit gains |
 | `YOLO_*`, `LOG_*`, `REPORT_*` | detector settings, logging cadence, metrics |
 | `SIM_*`, `GATE_*`, `VERIFY_*`, `WORLD_*` | run defaults, sim-to-real gate, world scalars |
-| `VIEW_*` | live camera window: colours, positions, keys, snapshots |
+| `ENHANCE_*` | camera enhancement: CLAHE + unsharp (on by default, 640x480) |
+| `VIEW_*` | live camera window: panels, grid, colours, positions, keys, snapshots |
 | `HUD_*` | Webots supervisor HUD: enable, position, colours, update cadence |
 
 `config.txt` is an old hand-written map note; the source of truth is
@@ -163,7 +186,8 @@ Controller switches are set through `LINE_FOLLOWER_ARGS`:
 
 ```mermaid
 flowchart LR
-    A[Camera frame] --> B[Bird's-eye grid]
+    A[Camera frame 640x480] --> A2[CLAHE + unsharp enhancement]
+    A2 --> B[Bird's-eye grid]
     B --> C{Detector}
     C -->|classical| D[3-component line/road/floor model]
     C -->|YOLO| E[Segmentation mask]
@@ -171,6 +195,8 @@ flowchart LR
     E --> F
     F --> G[Quadratic fit: x = a*d^2 + b*d + c]
     G --> H[Pure pursuit + confidence-gated speed]
+    A2 -.-> V[Viewer: raw / enhanced / mask + grid]
+    C -.-> HUD[Webots HUD: detection + timing]
 ```
 
 A Webots camera looks along its local **+X**, not −Z. The mount uses 40° pitch

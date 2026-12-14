@@ -32,10 +32,13 @@ struct FrameRow {
   double yaw{0.0};
   double coverage{0.0};
   std::optional<double> det_conf;
-  std::optional<double> mask_px;
+  std::optional<int> mask_px;
   std::optional<double> infer_ms;
   std::optional<double> rss_mb;
   std::optional<double> v_true;
+  double enhance_ms{0.0};
+  double clahe_delta{0.0};
+  double sharpness{0.0};
 };
 
 class RunLogger {

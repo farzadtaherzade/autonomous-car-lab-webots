@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "controllers" / "line_follower"))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import camera_enhance as enhance_lib  # noqa: E402
 import params as P  # noqa: E402
 import perception as perception_lib  # noqa: E402
 from verify_perception import render_scene  # noqa: E402
@@ -45,11 +46,17 @@ def main() -> int:
     }
     for index, (a, b, c) in enumerate(CASES):
         scene = render_scene(bev, a, b, c, seed=100 + index)
-        frame = np.clip(scene * 255.0, 0, 255).astype(np.uint8)
+        raw = np.clip(scene * 255.0, 0, 255).astype(np.uint8)
+        # The runtime enhances before perception. Fixtures store the RAW
+        # frame; the C++ test enhances it with its own implementation
+        # before perceiving (which is exactly what the parity check wants:
+        # it proves both enhancement implementations agree). Python here
+        # enhances with the Python implementation, then perceives.
+        frame, _stats = enhance_lib.enhance(raw, P.ENHANCE)
         result = perception_lib.perceive(
             frame, bev, prior, P.SEGMENTATION, P.FIT)
         prefix = f"case{index}"
-        save_array(OUT / f"{prefix}_frame.bin", frame)
+        save_array(OUT / f"{prefix}_frame.bin", raw)
         save_array(OUT / f"{prefix}_posterior.bin",
                    result["posterior"].astype(np.float32))
         for name in ("d", "x", "w", "mass"):
