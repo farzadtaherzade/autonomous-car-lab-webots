@@ -78,6 +78,7 @@ void RunLogger::step(const FrameRow& row) {
   record["mask_px"] = optionalJson(row.mask_px);
   record["infer_ms"] = optionalJson(row.infer_ms);
   record["rss_mb"] = optionalJson(row.rss_mb);
+  record["cpu_percent"] = optionalJson(row.cpu_percent);
   record["v_true"] = optionalJson(row.v_true);
   record["enhance_ms"] = row.enhance_ms;
   record["clahe_delta"] = row.clahe_delta;

@@ -29,7 +29,7 @@ FIELDS = [
     "lat_err_true_m", "curvature", "omega", "speed", "v_left", "v_right",
     "vision_ms", "frame_ms", "progress_m", "laps", "mu_dark", "mu_light",
     "x", "z", "yaw", "coverage", "det_conf", "mask_px", "infer_ms",
-    "rss_mb", "v_true", "enhance_ms", "clahe_delta", "sharpness",
+    "rss_mb", "cpu_percent", "v_true", "enhance_ms", "clahe_delta", "sharpness",
 ]
 
 

@@ -23,6 +23,28 @@ then the Supervisor resets the car). The final YOLO run reached **2 passes,
 | Retrain the YOLO model | [YOLO workflow](#6-yolo-workflow) |
 | Understand the camera fix in detail | [Persian guide](docs/GUIDE_FA.md) |
 
+### Linux controller comparison
+
+[Setup, overlay readings and reproducible measurements](docs/CONTROLLER_MONITORING.md)
+
+With Webots on PATH, set WEBOTS_HOME to its installation directory and install
+numpy, opencv-python and psutil in .venv. Run one command at a time from the repo.
+
+```bash
+tools/car-lab python
+tools/car-lab cpp
+```
+
+Both use the S-curve and classical detector without the extra viewer. The C++
+launcher builds with CMake 3.28+ and a C++17 compiler. Install Eigen and
+nlohmann-json or allow CMake to fetch them. Running without a language starts
+Python with the live camera viewer.
+
+The Webots overlay shows controller CPU (100% per logical core) and resident
+memory in decimal MB. CPU updates about every half second of wall time.
+The first sample shows -- while the interval fills. Each run records
+`cpu_percent` and `rss_mb` in `logs/<run>/frames.jsonl`. Webots itself is excluded.
+
 ## 1. Setup
 
 Install Webots R2027a and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run these commands in PowerShell from the repository root.

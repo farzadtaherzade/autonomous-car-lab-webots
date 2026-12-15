@@ -129,7 +129,7 @@ set_target_properties(line_follower_cpp PROPERTIES
 add_custom_command(TARGET line_follower_cpp POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different
           $<TARGET_FILE:line_follower_cpp>
-          "${LAB_CONTROLLER_DIR}/line_follower_cpp.exe")
+          "${LAB_CONTROLLER_DIR}/$<TARGET_FILE_NAME:line_follower_cpp>")
 
 if(LAB_BUILD_TESTS)
   enable_testing()

@@ -39,3 +39,5 @@ controllers/line_follower_cpp/*.pdb
 controllers/line_follower_cpp/*.ilk
 controllers/line_follower_cpp/*.exp
 controllers/line_follower_cpp/*.lib
+controllers/line_follower_cpp/line_follower_cpp
+worlds/.*.wbproj

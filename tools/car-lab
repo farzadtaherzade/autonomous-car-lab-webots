@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$(realpath "$0")")/.."
+export PATH="$PWD/.venv/bin:$PATH"
+export WEBOTS_HOME="${WEBOTS_HOME:-$HOME/.local/opt/webots-R2027a}"
+world=worlds/s_curve.wbt
+case "${1:-}" in
+  python) shift ;;
+  cpp)
+    shift
+    [[ -f cpp/build/CMakeCache.txt ]] || cmake -S cpp -B cpp/build -DWEBOTS_HOME="$WEBOTS_HOME" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    cmake --build cpp/build --target line_follower_cpp -j4
+    world=worlds/s_curve_cpp.wbt
+    sed 's/controller "line_follower"/controller "line_follower_cpp"/' worlds/s_curve.wbt > "$world"
+    ;;
+  ""|-*) export LINE_FOLLOWER_ARGS="${LINE_FOLLOWER_ARGS:---viewer --detector classical}" ;;
+  *) echo "Usage: car-lab [python|cpp] [Webots options]" >&2; exit 2 ;;
+esac
+export LINE_FOLLOWER_ARGS="${LINE_FOLLOWER_ARGS:---detector classical}"
+exec webots --batch --mode=realtime --stdout --stderr "$@" "$PWD/$world"

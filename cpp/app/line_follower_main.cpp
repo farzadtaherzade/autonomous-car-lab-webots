@@ -2,6 +2,10 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#ifdef __linux__
+#include <ctime>
+#include <unistd.h>
+#endif
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -567,6 +571,12 @@ int main(int argc, char** argv) {
   double last_time = api.time();
   bool captured = false;
   const auto started = std::chrono::steady_clock::now();
+#ifdef __linux__
+  auto sampled_at = started;
+  auto cpu_start = std::clock();
+  std::optional<double> cpu_percent, rss_mb;
+  const long page_size = sysconf(_SC_PAGESIZE);
+#endif
 
   try {
     while (true) {
@@ -732,14 +742,41 @@ int main(int argc, char** argv) {
       row.sharpness = pyRound(enhance_stats.sharpness, 4);
       row.v_true = v_true ? std::optional<double>(pyRound(*v_true, 4))
                           : std::nullopt;
+#ifdef __linux__
+      const auto sample_time = std::chrono::steady_clock::now();
+      const double elapsed = std::chrono::duration<double>(sample_time - sampled_at).count();
+      if (elapsed >= 0.5) {
+        const auto cpu = std::clock();
+        cpu_percent = pyRound(100.0 * (cpu - cpu_start) / CLOCKS_PER_SEC / elapsed, 1);
+        cpu_start = cpu;
+        sampled_at = sample_time;
+      }
+      if (!rss_mb || elapsed >= 0.5) {
+        long total, resident;
+        if (page_size > 0 && std::ifstream("/proc/self/statm") >> total >> resident)
+          rss_mb = pyRound(resident * page_size / 1e6, 2);
+      }
+      row.cpu_percent = cpu_percent;
+      row.rss_mb = rss_mb;
+#endif
       logger.step(row);
 
       if (hud.enabled() && step % std::max(1, params.hud.every) == 0) {
-        hud.show(hudLines(pipeline, root.filename().string(), world_name, image_processing, meta,
+        auto lines = hudLines(pipeline, root.filename().string(), world_name, image_processing, meta,
                           result.fit.confidence, result.fit.c, progress_s, status,
                           &result, enhance_stats, vision_ms, frame_ms, &command,
-                          live_tuning ? &params.control : nullptr),
-                  status != "driving");
+                          live_tuning ? &params.control : nullptr);
+#ifdef __linux__
+        std::ostringstream usage;
+        usage << std::fixed << std::setprecision(1) << "C++ | CPU ";
+        if (cpu_percent) usage << *cpu_percent;
+        else usage << "--";
+        usage << "% | RSS ";
+        if (rss_mb) usage << *rss_mb;
+        else usage << "--";
+        lines.insert(lines.begin() + 1, usage.str() + " MB");
+#endif
+        hud.show(lines, status != "driving");
       }
       if (params.sim.status_every && step % params.sim.status_every == 0) {
         std::cout << "[status] step " << step << " conf " << result.fit.confidence

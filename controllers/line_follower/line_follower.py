@@ -559,6 +559,10 @@ def main(argv):
     captured = False
     step = 0
     started = time.perf_counter()
+    sampled_at = started
+    cpu_percent = None
+    if process:
+        process.cpu_percent()  # Prime the nonblocking interval counter.
     frame_started = started
     stop_reason = "max-steps"
 
@@ -609,6 +613,9 @@ def main(argv):
             frame_ms = (now - frame_started) * 1000.0
             frame_started = now
 
+            if process and now - sampled_at >= 0.5:
+                cpu_percent = process.cpu_percent()
+                sampled_at = now
             t_vision = time.perf_counter()
             frame = decode_image(raw)
             rss_mb = round(process.memory_info().rss / 1e6, 2) if process else None
@@ -712,6 +719,7 @@ def main(argv):
                 "mask_px": detection.get("mask_px") if detector else None,
                 "infer_ms": detection.get("infer_ms") if detector else None,
                 "rss_mb": rss_mb,
+                "cpu_percent": cpu_percent,
                 "v_true": round(v_true, 4) if v_true is not None else None,
                 "enhance_ms": round(enhance_stats["enhance_ms"], 3),
                 "clahe_delta": round(enhance_stats["clahe_delta"], 4),
@@ -738,14 +746,17 @@ def main(argv):
                 break
 
             if hud is not None and step % max(1, int(P.HUD["every"])) == 0:
-                hud.show(hud_lines(program, camera_meta, fit, progress_s, status,
+                lines = hud_lines(program, camera_meta, fit, progress_s, status,
                                    detection if detector else None,
                                    enhance_stats,
                                    {"vision_ms": vision_ms,
                                     "frame_ms": frame_ms},
                                    command=cmd,
-                                   tuning=control_settings if keyboard is not None else None),
-                         warning=status != "driving")
+                                   tuning=control_settings if keyboard is not None else None)
+                cpu = "--" if cpu_percent is None else f"{cpu_percent:.1f}"
+                ram = "--" if rss_mb is None else f"{rss_mb:.1f}"
+                lines.insert(1, f"Python | CPU {cpu}% | RSS {ram} MB")
+                hud.show(lines, warning=status != "driving")
 
             if P.SIM["status_every"] and step % int(P.SIM["status_every"]) == 0:
                 print(f"[status] step {step} · conf {fit['confidence']:.3f} · "
