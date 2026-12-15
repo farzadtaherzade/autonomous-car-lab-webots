@@ -8,6 +8,7 @@
 #include <iostream>
 #include <iterator>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -307,7 +308,8 @@ std::vector<std::string> hudLines(const std::string& pipeline,
                                   const PerceptionResult* result,
                                   const EnhanceStats& enhance_stats,
                                   double vision_ms, double frame_ms,
-                                  const ControlResult* command = nullptr) {
+                                  const ControlResult* command = nullptr,
+                                  const ControlParams* tuning = nullptr) {
   std::ostringstream camera;
   camera << "camera: mount " << meta.mount[0] << " " << meta.mount[1] << " "
          << meta.mount[2] << " p/r/y " << std::fixed << std::setprecision(1)
@@ -336,9 +338,19 @@ std::vector<std::string> hudLines(const std::string& pipeline,
   } else {
     motion << "Waiting for camera and control data";
   }
-  return {"Autonomous Car Vision Lab", "project: " + project, "world: " + world,
-          pipeline, "image: " + image_processing, camera.str(), tracking.str(),
-          motion.str(), "status: " + status};
+  std::vector<std::string> lines{
+      "Autonomous Car Vision Lab", "project: " + project, "world: " + world,
+      pipeline, "image: " + image_processing, camera.str(), tracking.str(),
+      motion.str(), "status: " + status};
+  if (tuning) {
+    std::ostringstream settings;
+    settings << std::fixed << std::setprecision(2)
+             << "Tuning: speed cap " << tuning->speed_max_mps
+             << " m/s · look-ahead limit " << tuning->lookahead_max_m << " m";
+    lines.push_back(settings.str());
+    lines.push_back("Focus Webots 3D view · U/J speed · I/K look-ahead · R reset · T save report");
+  }
+  return lines;
 }
 
 }  // namespace
@@ -358,6 +370,17 @@ int main(int argc, char** argv) {
   nlohmann::json course_json;
   course_file >> course_json;
   const Course course = Course::fromJson(course_json);
+  const bool live_tuning = course_json.value("live_tuning", false);
+  const auto arena = course_json.value("arena_size_m", std::vector<double>{});
+  const double limit_x = arena.size() == 2 ? arena[0] / 2 + 0.2 : params.sim.arena_limit_x;
+  const double limit_z = arena.size() == 2 ? arena[1] / 2 + 0.2 : params.sim.arena_limit_z;
+  const ControlParams initial_control = params.control;
+  std::set<int> held_keys;
+  ordered_json tuning_events = ordered_json::array();
+  if (live_tuning) {
+    api.enableKeyboard();
+    std::cout << "[tuning] Focus the Webots 3D view. U/J speed, I/K look-ahead, R reset, T save report.\n";
+  }
   const auto calibration_issues = checkCalibration(course_json, params);
   if (!calibration_issues.empty()) {
     std::cerr << "[line_follower] CALIBRATION MISMATCH: "
@@ -529,7 +552,8 @@ int main(int argc, char** argv) {
 
   std::string status = guard_reset ? "START POSE RESET" : "driving";
   hud.show(hudLines(pipeline, root.filename().string(), world_name, image_processing,
-                    meta, 0.0, 0.0, 0.0, status, nullptr, EnhanceStats{}, 0.0, 0.0),
+                    meta, 0.0, 0.0, 0.0, status, nullptr, EnhanceStats{}, 0.0, 0.0,
+                    nullptr, live_tuning ? &params.control : nullptr),
            guard_reset);
   std::string stop_reason = "max-steps";
   int exit_code = EXIT_SUCCESS;
@@ -554,6 +578,47 @@ int main(int argc, char** argv) {
       if (args.max_steps && step >= args.max_steps) {
         stop_reason = "max-steps reached";
         break;
+      }
+      if (live_tuning) {
+        std::set<int> pressed;
+        for (int key = api.keyboardKey(); key != -1; key = api.keyboardKey()) {
+          pressed.insert(key);
+        }
+        const auto fresh = [&](int key) {
+          return pressed.count(key) != 0 && held_keys.count(key) == 0;
+        };
+        if (fresh('T')) {
+          stop_reason = "keyboard-finish";
+          break;
+        }
+        auto& control = params.control;
+        const double before_speed = control.speed_max_mps;
+        const double before_lookahead = control.lookahead_max_m;
+        if (fresh('R')) {
+          control = initial_control;
+        } else {
+          const int speed_delta = fresh('U') - fresh('J');
+          const int lookahead_delta = fresh('I') - fresh('K');
+          if (speed_delta) {
+            control.speed_max_mps = std::clamp(
+                before_speed + 0.05 * speed_delta, control.speed_min_mps,
+                std::max({control.speed_min_mps, control.wheel_speed_limit_mps,
+                          initial_control.speed_max_mps}));
+          }
+          if (lookahead_delta) {
+            control.lookahead_max_m = std::clamp(
+                before_lookahead + 0.05 * lookahead_delta, control.lookahead_min_m,
+                std::max({control.lookahead_min_m, params.birdseye.forward_max_m,
+                          initial_control.lookahead_max_m}));
+          }
+        }
+        held_keys = std::move(pressed);
+        if (before_speed != control.speed_max_mps || before_lookahead != control.lookahead_max_m) {
+          tuning_events.push_back({
+              {"step", step}, {"sim_time_s", api.time()},
+              {"speed_max_mps", pyRound(control.speed_max_mps, 4)},
+              {"lookahead_max_m", pyRound(control.lookahead_max_m, 4)}});
+        }
       }
 
       int width = 0, height = 0;
@@ -616,8 +681,7 @@ int main(int argc, char** argv) {
       const double progress_s = truth.s + passes * course.length();
 
       const bool finished = truth.s >= course.length() - params.sim.finish_margin_m;
-      const bool strayed = std::abs(x) > params.sim.arena_limit_x ||
-                           std::abs(z) > params.sim.arena_limit_z;
+      const bool strayed = std::abs(x) > limit_x || std::abs(z) > limit_z;
       if ((finished || strayed) && !args.no_reset) {
         passes += finished ? 1 : 0;
         excursions += strayed && !finished ? 1 : 0;
@@ -673,7 +737,8 @@ int main(int argc, char** argv) {
       if (hud.enabled() && step % std::max(1, params.hud.every) == 0) {
         hud.show(hudLines(pipeline, root.filename().string(), world_name, image_processing, meta,
                           result.fit.confidence, result.fit.c, progress_s, status,
-                          &result, enhance_stats, vision_ms, frame_ms, &command),
+                          &result, enhance_stats, vision_ms, frame_ms, &command,
+                          live_tuning ? &params.control : nullptr),
                   status != "driving");
       }
       if (params.sim.status_every && step % params.sim.status_every == 0) {
@@ -696,6 +761,7 @@ int main(int argc, char** argv) {
   ordered_json final_meta;
   final_meta["steps"] = logger.steps();
   final_meta["wall_time_s"] = pyRound(wall_s, 2);
+  if (live_tuning) final_meta["live_tuning_events"] = tuning_events;
   logger.finish(final_meta, {
       {"stop reason", stop_reason},
       {"passes", passes},

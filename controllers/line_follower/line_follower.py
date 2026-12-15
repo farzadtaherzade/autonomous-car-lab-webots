@@ -206,7 +206,7 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
               detection: dict | None = None,
               enhance_stats: dict | None = None,
               timing: dict | None = None,
-              command: dict | None = None) -> list[str]:
+              command: dict | None = None, tuning: dict | None = None) -> list[str]:
     """Compact program/tracking lines for the supervisor HUD."""
     mount = camera_meta.get("mount", (0.0, 0.0, 0.0))
     if fit is None:
@@ -230,7 +230,7 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
         motion = (f"target {command['speed_mps']:.2f} m/s · yaw {command['omega']:+.2f} rad/s · "
                   f"wheels L {command['left_motor_rad_s']:+.1f} / "
                   f"R {command['right_motor_rad_s']:+.1f} rad/s")
-    return [
+    lines = [
         "Autonomous Car Vision Lab",
         f"project: {program['project']}",
         f"world: {program['world']}",
@@ -243,6 +243,13 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
         motion,
         f"status: {status}",
     ]
+    if tuning is not None:
+        lines += [
+            f"Tuning: speed cap {tuning['speed_max_mps']:.2f} m/s · "
+            f"look-ahead limit {tuning['lookahead_max_m']:.2f} m",
+            "Focus Webots 3D view · U/J speed · I/K look-ahead · R reset · T save report",
+        ]
+    return lines
 
 
 def annotated_frame(result, command: dict) -> np.ndarray:
@@ -341,6 +348,16 @@ def main(argv):
 
     course_json = json.loads(path_json.read_text(encoding="utf-8"))
     course = Course.from_json(path_json)
+    arena = course_json.get("arena_size_m")
+    limit_x, limit_z = ((arena[0] / 2 + 0.2, arena[1] / 2 + 0.2) if arena else
+                        (P.SIM["arena_limit_x"], P.SIM["arena_limit_z"]))
+    control_settings = dict(P.CONTROL)
+    keyboard = robot.getKeyboard() if course_json.get("live_tuning", False) else None
+    held_keys: set[int] = set()
+    tuning_events = []
+    if keyboard is not None:
+        keyboard.enable(timestep)
+        print("[tuning] Focus the Webots 3D view. U/J speed, I/K look-ahead, R reset, T save report.")
     calibration_issues = check_calibration(course_json)
     if calibration_issues:
         print(f"[line_follower] CALIBRATION MISMATCH: {calibration_issues}", file=sys.stderr)
@@ -547,7 +564,8 @@ def main(argv):
 
     if hud is not None:
         hud.show(hud_lines(program, camera_meta, None, 0.0,
-                           program["status"]),
+                           program["status"],
+                           tuning=control_settings if keyboard is not None else None),
                  warning=guard["action"] == "reset")
 
     try:
@@ -564,6 +582,23 @@ def main(argv):
             if args.max_steps and step >= args.max_steps:
                 stop_reason = "max-steps reached"
                 break
+            if keyboard is not None:
+                pressed = set()
+                while (key := keyboard.getKey()) != -1:
+                    pressed.add(key)
+                fresh = pressed - held_keys
+                held_keys = pressed
+                if ord("T") in fresh:
+                    stop_reason = "keyboard-finish"
+                    break
+                before = (control_settings["speed_max_mps"], control_settings["lookahead_max_m"])
+                control_lib.tune(control_settings, P.CONTROL, fresh, P.BIRDSEYE["forward_max_m"])
+                after = (control_settings["speed_max_mps"], control_settings["lookahead_max_m"])
+                if after != before:
+                    tuning_events.append({"step": step, "sim_time_s": float(robot.getTime()),
+                                          "speed_max_mps": round(after[0], 4),
+                                          "lookahead_max_m": round(after[1], 4)})
+                    print(f"[tuning] speed cap {after[0]:.2f} m/s · look-ahead limit {after[1]:.2f} m")
 
             raw = camera.getImage()
             if raw is None:
@@ -617,7 +652,7 @@ def main(argv):
 
             fit = result["fit"]
             cmd = control_lib.command(fit, fit["confidence"], integral, dt,
-                                      P.CONTROL, P.VEHICLE)
+                                      control_settings, P.VEHICLE)
             integral = cmd["integral"]
             left.setVelocity(cmd["left_motor_rad_s"])
             right.setVelocity(cmd["right_motor_rad_s"])
@@ -639,8 +674,7 @@ def main(argv):
             # supervisor puts the car back on the start line and keeps counting.
             progress_s = truth["s"] + passes * course.length
             finished = truth["s"] >= course.length - P.SIM["finish_margin_m"]
-            strayed = (abs(x) > P.SIM["arena_limit_x"]
-                       or abs(z) > P.SIM["arena_limit_z"])
+            strayed = abs(x) > limit_x or abs(z) > limit_z
             if (finished or strayed) and not args.no_reset:
                 passes += int(finished)
                 excursions += int(strayed and not finished)
@@ -709,7 +743,8 @@ def main(argv):
                                    enhance_stats,
                                    {"vision_ms": vision_ms,
                                     "frame_ms": frame_ms},
-                                   command=cmd),
+                                   command=cmd,
+                                   tuning=control_settings if keyboard is not None else None),
                          warning=status != "driving")
 
             if P.SIM["status_every"] and step % int(P.SIM["status_every"]) == 0:
@@ -756,6 +791,8 @@ def main(argv):
             tracemalloc.stop()
         wall_s = time.perf_counter() - started
         log.meta.update(steps=log.steps, wall_time_s=round(wall_s, 2))
+        if keyboard is not None:
+            log.meta["live_tuning_events"] = tuning_events
         (log.dir / "run.json").write_text(
             json.dumps(log.meta, indent=2, default=str), encoding="utf-8")
         summary, stats = log.close(extra={

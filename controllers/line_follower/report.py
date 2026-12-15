@@ -251,6 +251,8 @@ def collect(run_dir: Path) -> dict:
         },
     }
     metrics["breakdown"] = _breakdown(records, meta.get("course_length_m"))
+    if "live_tuning_events" in meta:
+        metrics["live_tuning_events"] = meta["live_tuning_events"]
     return metrics
 
 
@@ -337,6 +339,18 @@ def render(metrics: dict) -> str:
     else:
         lines.append("- no progress data recorded")
     lines.append("")
+    if "live_tuning_events" in metrics:
+        lines += ["## Live tuning", ""]
+        events = metrics["live_tuning_events"]
+        if events:
+            lines += ["| Step | Sim time (s) | Speed cap (m/s) | Look-ahead limit (m) |",
+                      "| ---: | ---: | ---: | ---: |"]
+            lines += [f"| {event['step']} | {event['sim_time_s']:.3f} | "
+                      f"{event['speed_max_mps']:.2f} | {event['lookahead_max_m']:.2f} |"
+                      for event in events]
+        else:
+            lines.append("The settings stayed at their starting values.")
+        lines.append("")
     return "\n".join(lines)
 
 

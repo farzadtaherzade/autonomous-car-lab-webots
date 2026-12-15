@@ -12,6 +12,24 @@ import math
 import numpy as np
 
 
+def tune(control: dict, initial: dict, keys: set[int],
+         max_lookahead_m: float) -> None:
+    """Apply newly pressed Webots keys to this run's controller settings."""
+    speed = "speed_max_mps"
+    lookahead = "lookahead_max_m"
+    if ord("R") in keys:
+        control[speed], control[lookahead] = initial[speed], initial[lookahead]
+        return
+    for setting, up, down, low, high in (
+        (speed, "U", "J", control["speed_min_mps"], control["wheel_speed_limit_mps"]),
+        (lookahead, "I", "K", control["lookahead_min_m"], max_lookahead_m),
+    ):
+        delta = (ord(up) in keys) - (ord(down) in keys)
+        if delta:
+            control[setting] = min(max(control[setting] + 0.05 * delta, low),
+                                   max(high, low, initial[setting]))
+
+
 def speed_from_confidence(confidence: float, control: dict) -> float:
     """Smooth speed gate: full speed when the line is obvious, slow when it is not."""
     mid = control["confidence_mid"]

@@ -387,6 +387,22 @@ std::string render(const Json& metrics) {
   }
   if (!any) out << "- no progress data recorded\n";
   out << "\n";
+  if (metrics.contains("live_tuning_events")) {
+    out << "## Live tuning\n\n";
+    const auto& events = metrics["live_tuning_events"];
+    if (events.empty()) {
+      out << "The settings stayed at their starting values.\n\n";
+    } else {
+      out << "| Step | Sim time (s) | Speed cap (m/s) | Look-ahead limit (m) |\n"
+          << "| ---: | ---: | ---: | ---: |\n";
+      for (const auto& event : events) {
+        out << "| " << event["step"].dump() << " | " << event["sim_time_s"].dump()
+            << " | " << event["speed_max_mps"].dump()
+            << " | " << event["lookahead_max_m"].dump() << " |\n";
+      }
+      out << "\n";
+    }
+  }
   return out.str();
 }
 
@@ -514,6 +530,9 @@ Json collectReport(const std::filesystem::path& run_dir, const ReportParams& cfg
   auto meta_course = meta.find("course_length_m");
   if (meta_course != meta.end()) course_length = numeric(*meta_course);
   report["breakdown"] = breakdown(records, course_length, cfg);
+  if (meta.contains("live_tuning_events")) {
+    report["live_tuning_events"] = meta["live_tuning_events"];
+  }
   return report;
 }
 

@@ -65,10 +65,10 @@ if (-not $env:WEBOTS_HOME) { $env:WEBOTS_HOME = 'C:\Program Files\Webots' }
 $webots = Join-Path $env:WEBOTS_HOME 'msys64\ucrt64\bin\webotsw.exe'
 $env:PATH = "$PWD\.venv\Scripts;$(Split-Path $webots);$env:PATH"
 $env:LINE_FOLLOWER_ARGS = "--viewer"
-& $webots --mode=realtime worlds\test_track.wbt
+& $webots --mode=realtime worlds\s_curve.wbt
 ```
 
-Press **Play** in Webots. Find the run directory in `logs/latest.txt`. It contains `frames.jsonl`, `run.json`, and the Markdown and JSON reports. Set `PATH_LOG_ROOT` to store runs elsewhere.
+Press **Play** in Webots to start the long S-curve. To open the original course, use `worlds\test_track.wbt` in the launch command. Find the run directory in `logs/latest.txt`. It contains `frames.jsonl`, `run.json`, and the Markdown and JSON reports. Set `PATH_LOG_ROOT` to store runs elsewhere.
 
 If you launch from the Start menu, set the Webots Python command in Preferences to the full path of `.venv/Scripts/python.exe`.
 
@@ -92,8 +92,10 @@ The report files are already written when that happens.
 
 Example rendered from a synthetic camera frame using the classical EM detector.
 
-For a recorded Webots camera example, a second track, and a two-speed tuning
-experiment, see the [S-curve test guide](docs/S_CURVE_TEST.md).
+Open `worlds/s_curve.wbt` for the **25.93 m track** with three lane changes. Click the
+Webots 3D scene while it runs, then use **U/J** for speed, **I/K** for steering
+look-ahead, **R** to reset the settings, and **T** to save the run report.
+[S-curve guide, camera examples, and speed test](docs/S_CURVE_TEST.md)
 
 The Python GUI command above opens **Autonomous Car - Vision Lab** as soon
 as the controller processes its first frame. Add `--detector yolo` to its

@@ -65,10 +65,10 @@ if (-not $env:WEBOTS_HOME) { $env:WEBOTS_HOME = 'C:\Program Files\Webots' }
 $webots = Join-Path $env:WEBOTS_HOME 'msys64\ucrt64\bin\webotsw.exe'
 $env:PATH = "$PWD\.venv\Scripts;$(Split-Path $webots);$env:PATH"
 $env:LINE_FOLLOWER_ARGS = "--viewer"
-& $webots --mode=realtime worlds\test_track.wbt
+& $webots --mode=realtime worlds\s_curve.wbt
 ```
 
-در Webots دکمهٔ Play را بزنید. نام پوشهٔ آخرین اجرا در `logs/latest.txt` ثبت می‌شود. در آن پوشه، `frames.jsonl`، `run.json` و گزارش‌های Markdown و JSON را پیدا می‌کنید. برای تغییر محل ذخیره، `PATH_LOG_ROOT` را تنظیم کنید.
+در Webots دکمهٔ Play را بزنید تا مسیر بلند S اجرا شود. برای مسیر اصلی، در دستور بالا از `worlds\test_track.wbt` استفاده کنید. نام پوشهٔ آخرین اجرا در `logs/latest.txt` ثبت می‌شود. در آن پوشه، `frames.jsonl`، `run.json` و گزارش‌های Markdown و JSON را پیدا می‌کنید. برای تغییر محل ذخیره، `PATH_LOG_ROOT` را تنظیم کنید.
 
 اگر Webots را از منوی Start باز می‌کنید، مسیر کامل `.venv/Scripts/python.exe` را در تنظیمات مفسر Python وارد کنید. پس از تغییر مسیر یا کالیبراسیون، `tools/build_world.py` را با پایتون محیط مجازی اجرا کنید. برای شروع دوباره، Reload World را بزنید.
 
@@ -90,8 +90,10 @@ $env:LINE_FOLLOWER_ARGS = "--max-steps 200 --detector classical --tag demo"
 
 این نمونه با یک فریم مصنوعی و تشخیص‌گر کلاسیک EM ساخته شده است.
 
-برای دیدن فریم ضبط‌شده از Webots، مسیر دوم و آزمایش تغییر سقف سرعت،
-[راهنمای آزمون مسیر S](docs/S_CURVE_TEST.md) را ببینید.
+برای مسیر **۲۵٫۹۳ متری** با سه تغییر مسیر، `worlds/s_curve.wbt` را باز کنید. هنگام اجرا
+داخل نمای سه‌بعدی Webots کلیک کنید و با **U/J** سقف سرعت، با **I/K** حد فاصلهٔ
+هدف فرمان، با **R** بازنشانی تنظیمات و با **T** ثبت گزارش را کنترل کنید.
+[راهنمای مسیر S، تصاویر دوربین و آزمون سرعت](docs/S_CURVE_TEST.md)
 
 دستور اجرای گرافیکی پایتون، پنجرهٔ **Autonomous Car - Vision Lab** را با اولین
 فریم باز می‌کند. در تصویر دوربین جلو، منحنی مسیر با رنگ کهربایی و یک نقطهٔ

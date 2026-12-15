@@ -1,6 +1,6 @@
-# S-curve tuning track
+# Long S-curve tuning track
 
-The 5.94 m course starts on a straight, shifts across the floor through an S-bend, then straightens out again. The bend changes curvature direction once, so you can watch the steering transition. The world uses the original robot, camera, road width, and black line width. It has no obstacles, which makes the effect of steering settings easier to see.
+The [S-curve world](../worlds/s_curve.wbt) now has a **25.93 m course** on a **26 × 12 m floor**. Three lane changes link a straight approach to a straight exit. The original robot, camera, road width, and black line width make it easier to compare settings on the new geometry.
 
 ![Top-down map of the S-curve with its start, end, and direction of travel](images/s-curve-map.png)
 
@@ -16,18 +16,35 @@ $env:LINE_FOLLOWER_ARGS = "--viewer --detector classical"
 & $webots --mode=realtime worlds\s_curve.wbt
 ```
 
-In the separate **Autonomous Car - Vision Lab** window, the amber curve is the fitted path, the green dot marks detected line evidence, and the right panel shows the binary bird’s-eye mask. Press **S** to save an image or **Q** to finish the run and write its report.
+In the separate **Autonomous Car - Vision Lab** window, the amber curve is the fitted path, the green dot marks detected line evidence, and the right panel shows the binary bird’s-eye mask. Press **S** in that window to save an image.
 
 ![Replay of a Webots camera frame on the S-curve, with the path overlay, detection dot, black-and-white mask, and live metrics](images/s-curve-camera-replay.png)
 
-*Frame 380 from the 0.50 m/s test, replayed through the viewer with its recorded telemetry.*
+*Frame 380 from the 0.50 m/s test on the long course, replayed through the viewer with its recorded telemetry.*
 
-## Test one change at a time
+## Change values in Webots while the car drives
+
+Press **Play**, then click the **3D scene inside Webots** to give it keyboard focus. The HUD shows the current speed cap and look-ahead limit. If the camera report has focus, click back on the Webots scene before tuning.
+
+| Key | Action |
+| --- | --- |
+| **U / J** | Raise or lower the speed cap by 0.05 m/s |
+| **I / K** | Raise or lower the maximum steering look-ahead by 0.05 m |
+| **R** | Restore the starting settings for this run |
+| **T** | End the run and write the reports |
+
+Tap once per change. From the default settings, tap **U** to go from **0.50 to 0.55 m/s**, then **I** to go from **0.42 to 0.47 m**. The look-ahead limit sets a maximum. The actual steering target can be closer, depending on speed. Tap **R** to restore both starting values. End the test with **T**. The **Live tuning** section in `report.md` lists each change and its simulation time. The same events are in `report.json` and `run.json`.
+
+The keyboard controls work with the Python world and its generated C++ copy. Choose the [Webots keyboard guide](https://raw.githubusercontent.com/cyberbotics/webots/master/docs/reference/keyboard.md) for details about focus and input sampling.
+
+## Run a repeatable comparison
 
 This example runs the Python classical controller twice for 520 steps and changes only the maximum target speed. The minimum target speed stays at 0.14 m/s. Run the first block, wait for `report.md` in the run folder, and close Webots before launching the second run.
 
 ```powershell
 $env:PATH_LOG_ROOT = "$PWD\logs\s-curve-tuning"
+$env:CTRL_LOOKAHEAD_MAX_M = "0.42"
+$env:ENHANCE_ENABLED = "true"
 $env:CTRL_SPEED_MIN_MPS = "0.14"
 $env:CTRL_SPEED_MAX_MPS = "0.36"
 $env:LINE_FOLLOWER_ARGS = "--max-steps 520 --detector classical --tag s-curve-036"
@@ -54,18 +71,17 @@ For a follow-up test, hold the speed cap at 0.36 m/s and try `CTRL_LOOKAHEAD_MAX
 
 ## Example results
 
-Both runs reached the 520-step limit without an arena excursion. The faster car traveled farther along the line in the same simulated time. To compare tracking across common geometry, the last column uses the signed ground-truth error sampled every centimeter from 0.20 to 2.50 m of course progress, with linear interpolation between logged frames.
+Both runs reached the 520-step limit without an arena excursion. The faster car traveled farther along the line in the same simulated time. To compare tracking across common geometry, the last column uses the signed ground-truth error sampled every centimeter from 0.30 to 2.50 m of course progress, with linear interpolation between logged frames.
 
 | Target speed cap | Mean measured speed | Course progress | RMS error over all 520 frames | RMS error over the shared section |
 | ---: | ---: | ---: | ---: | ---: |
-| 0.36 m/s | 0.293 m/s | 2.573 m | 12.10 mm | 12.15 mm |
-| 0.50 m/s | 0.426 m/s | 3.639 m | 17.49 mm | 17.78 mm |
+| 0.36 m/s | 0.292 m/s | 2.647 m | 7.48 mm | 6.16 mm |
+| 0.50 m/s | 0.421 m/s | 3.689 m | 15.68 mm | 7.67 mm |
 
 ![Measured speed and signed cross-track error contrasted by progress for the two speed caps](images/s-curve-speed-test.png)
 
 The higher cap increased speed and tracking error on this section. The 520-step runs ended before the finish. The shaded part of the chart begins after the shared analysis window at 2.50 m.
 
-A separate C++ classical run at the 0.50 m/s cap completed one pass with zero arena excursions within 900 simulation steps. The controller resets at the finish, so the 900-step report also includes the start of the second pass.
 
 ## Regenerate the course or open it in C++
 

@@ -206,13 +206,16 @@ def camera_rotation() -> tuple[float, float, float, float]:
 # centreline: ordered polyline through the segment joints
 # --------------------------------------------------------------------------
 def s_curve_segments():
-    """Two straights joined by a smooth lane change with alternating curvature."""
-    points = [(-2.8, -0.72)]
-    for i in range(31):
-        t = i / 30
-        blend = t**3 * (10 + t * (-15 + 6 * t))
-        points.append((-2.15 + 4.1 * t, -0.72 + 1.44 * blend))
-    points.append((2.8, 0.72))
+    """Three smooth lane changes with a straight approach and exit."""
+    points = [(-10.8, -3.0), (-9.1, -3.0)]
+    for end_x, end_z in [(-3.1, 1.0), (3.1, -1.8), (9.1, 2.8)]:
+        start_x, start_z = points[-1]
+        for i in range(1, 31):
+            t = i / 30
+            blend = t**3 * (10 + t * (-15 + 6 * t))
+            points.append((start_x + (end_x - start_x) * t,
+                           start_z + (end_z - start_z) * blend))
+    points.append((10.8, 2.8))
     return [
         ((x0 + x1) / 2, (z0 + z1) / 2, math.atan2(z0 - z1, x1 - x0),
          math.hypot(x1 - x0, z1 - z0))
@@ -272,16 +275,18 @@ def world_info() -> str:
     )
 
 
-def viewpoint() -> str:
+def viewpoint(wide=False) -> str:
     # TexturedBackground* are PROTOs that are not installed here, and Webots
     # refuses to load a world that references a missing PROTO. The built-in
     # Background + DirectionalLight give the same flat lab lighting with no
     # external assets, and no shadows to confuse the line model.
+    position = ("2.66 33.21 35.06" if wide else
+                "1.06384707305162 13.2849259019914 14.025676514940514")
     return (
         "Viewpoint {\n"
         "  fieldOfView 0.9\n"
         "  orientation -0.7448335953296001 0.6412159602084481 0.1845670816866848 2.543073928436144\n"
-        "  position 1.06384707305162 13.2849259019914 14.025676514940514\n"
+        f"  position {position}\n"
         "}\n"
         "Background {\n"
         "  skyColor [ 0.22 0.26 0.33 ]\n"
@@ -295,7 +300,8 @@ def viewpoint() -> str:
     )
 
 
-def floor() -> str:
+def floor(arena=(ARENA_X, ARENA_Z)) -> str:
+    arena_x, arena_z = arena
     return (
         "Solid {\n"
         f"  translation 0 {fmt(-FLOOR_THICKNESS / 2)} 0\n"
@@ -306,13 +312,13 @@ def floor() -> str:
         "        roughness 1\n"
         "      }\n"
         "      geometry Box {\n"
-        f"        size {fmt(ARENA_X)} {fmt(FLOOR_THICKNESS)} {fmt(ARENA_Z)}\n"
+        f"        size {fmt(arena_x)} {fmt(FLOOR_THICKNESS)} {fmt(arena_z)}\n"
         "      }\n"
         "    }\n"
         "  ]\n"
         '  contactMaterial "road"\n'
         "  boundingObject Box {\n"
-        f"    size {fmt(ARENA_X)} {fmt(FLOOR_THICKNESS)} {fmt(ARENA_Z)}\n"
+        f"    size {fmt(arena_x)} {fmt(FLOOR_THICKNESS)} {fmt(arena_z)}\n"
         "  }\n"
         "  locked TRUE\n"
         "}\n"
@@ -517,11 +523,12 @@ def robot(start=(START_X, START_Z, START_YAW), path_argument=None) -> str:
 
 
 def build_world(segments=SEGMENTS, start=(START_X, START_Z, START_YAW), *,
-                path_argument=None, decal_overlap=0.0, include_obstacles=True) -> str:
+                path_argument=None, decal_overlap=0.0, include_obstacles=True,
+                wide_arena=None) -> str:
     parts = ["#VRML_SIM R2027a utf8\n\n"]
     parts.append(world_info())
-    parts.append(viewpoint())
-    parts.append(floor())
+    parts.append(viewpoint(wide=wide_arena is not None))
+    parts.append(floor(wide_arena) if wide_arena else floor())
     # A small overlap bridges the edges of rectangular decals on short curves.
     for i, (x, z, yaw, length) in enumerate(segments):
         parts.append(
@@ -583,7 +590,8 @@ def main() -> int:
     path_out = args.path_out or out.with_suffix(".path.json")
     new_track = args.track == "s_curve"
     segments = s_curve_segments() if new_track else SEGMENTS
-    start = (-2.62, -0.72, 0.0) if new_track else (START_X, START_Z, START_YAW)
+    start = (-10.55, -3.0, 0.0) if new_track else (START_X, START_Z, START_YAW)
+    wide_arena = (26.0, 12.0) if new_track else None
     points, course_length, joints, terminal_gap = build_centreline(segments)
     path_ref = path_out.resolve()
     if path_ref.is_relative_to(here):
@@ -591,7 +599,7 @@ def main() -> int:
     world = build_world(segments, start,
                         path_argument=path_ref.as_posix() if new_track else None,
                         decal_overlap=0.045 if new_track else 0.0,
-                        include_obstacles=not new_track)
+                        include_obstacles=not new_track, wide_arena=wide_arena)
 
     # --- validation ------------------------------------------------------
     balance = world.count("{") - world.count("}")
@@ -623,11 +631,14 @@ def main() -> int:
     world_ref = out.resolve()
     if world_ref.is_relative_to(here):
         world_ref = world_ref.relative_to(here)
-    note = ("open S-curve with straight approach and exit" if new_track else
+    note = ("long open course with three lane changes" if new_track else
             "open course: the pavement ends 7.4 m from where it starts")
-    path_out.write_text(json.dumps(path_document(points, course_length, terminal_gap,
-                                                world_ref.as_posix(), start, note),
-                                   indent=2), encoding="utf-8")
+    document = path_document(points, course_length, terminal_gap,
+                             world_ref.as_posix(), start, note)
+    if wide_arena:
+        document["arena_size_m"] = list(wide_arena)
+        document["live_tuning"] = True
+    path_out.write_text(json.dumps(document, indent=2), encoding="utf-8")
     print(f"wrote         : {path_out}")
     return 0
 

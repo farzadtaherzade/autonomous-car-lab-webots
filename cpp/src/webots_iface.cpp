@@ -3,6 +3,7 @@
 #include <limits>
 #include <webots/Camera.hpp>
 #include <webots/Field.hpp>
+#include <webots/Keyboard.hpp>
 #include <webots/Motor.hpp>
 #include <webots/Node.hpp>
 #include <webots/Supervisor.hpp>
@@ -42,6 +43,8 @@ int WebotsApi::step(int timestep) { return robot_->step(timestep); }
 double WebotsApi::time() const { return robot_->getTime(); }
 std::string WebotsApi::worldPath() const { return robot_->getWorldPath(); }
 int WebotsApi::basicTimeStep() const { return timestep_; }
+void WebotsApi::enableKeyboard() { robot_->getKeyboard()->enable(timestep_); }
+int WebotsApi::keyboardKey() const { return robot_->getKeyboard()->getKey(); }
 
 const unsigned char* WebotsApi::image(int& width, int& height) const {
   width = width_;

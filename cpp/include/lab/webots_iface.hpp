@@ -21,6 +21,8 @@ class WebotsApi {
   double time() const;
   std::string worldPath() const;
   int basicTimeStep() const;
+  void enableKeyboard();
+  int keyboardKey() const;
 
   const unsigned char* image(int& width, int& height) const;
   void enableCamera(int timestep);
