@@ -64,6 +64,7 @@ Launch Webots from the same PowerShell session so the controller inherits the vi
 if (-not $env:WEBOTS_HOME) { $env:WEBOTS_HOME = 'C:\Program Files\Webots' }
 $webots = Join-Path $env:WEBOTS_HOME 'msys64\ucrt64\bin\webotsw.exe'
 $env:PATH = "$PWD\.venv\Scripts;$(Split-Path $webots);$env:PATH"
+$env:LINE_FOLLOWER_ARGS = "--viewer"
 & $webots --mode=realtime worlds\test_track.wbt
 ```
 
@@ -85,16 +86,28 @@ $env:LINE_FOLLOWER_ARGS = "--max-steps 200 --detector classical --tag demo"
 Webots sometimes stays alive after the controller finishes in `--batch` mode.
 The report files are already written when that happens.
 
-### Live camera viewer and camera enhancement
+### Live camera report and overlays
 
-Add `--viewer` to `LINE_FOLLOWER_ARGS`, or set `VIEW_ENABLED=true` in `.env`,
-and use a real-time Webots GUI run (`--mode=realtime`). The window
-**Autonomous Car - Vision Lab** shows three panels: the raw camera, the
-enhanced camera (labelled ENHANCED), and the detected line in white on black.
-Every panel has a grid and crosshair; the tracking overlay carries detection
-numbers, camera status, program identity and timing stats. Press `q`/`ESC`
-to stop the run, `s` to save a PNG into `VIEW_SNAPSHOT_DIR`. If the GUI is
-unavailable the viewer disables itself with a warning and the car keeps driving.
+![Live camera report with a green detection dot on the front camera, the detector input, and a white line mask on black](docs/images/live-camera-preview.png)
+
+Example rendered from a synthetic camera frame using the classical EM detector.
+
+The Python GUI command above opens **Autonomous Car - Vision Lab** as soon
+as the controller processes its first frame. Add `--detector yolo` to its
+`LINE_FOLLOWER_ARGS` to see the YOLO run. Set `VIEW_ENABLED=true` in `.env`
+if you launch Webots from the Start menu.
+
+- **Front camera** shows the grid, fitted path in amber, and a green dot on
+  detected line evidence near the steering target.
+- **Detector input** shows the frame used by perception. **Detected line**
+  shows white detections on a black bird's-eye grid for either algorithm.
+- **Live report** shows speed, wheel commands, progress, confidence, tracking
+  offset, processing latency, camera angles, and YOLO inference when active.
+
+With the report window focused, press `1`, `2`, or `3` to toggle the grid,
+path, or dot. Press `s` to save a PNG in `VIEW_SNAPSHOT_DIR`, or `q` or
+`Esc` to end the run and write its report. The Webots HUD in both Python and
+C++ also shows target speed, yaw rate, and wheel commands.
 
 The enhanced frame is what perception actually sees — contrast (CLAHE) and
 sharpness (unsharp mask) are applied before detection in both Python and C++.

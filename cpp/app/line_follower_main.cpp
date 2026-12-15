@@ -306,7 +306,8 @@ std::vector<std::string> hudLines(const std::string& pipeline,
                                   double error, double progress, const std::string& status,
                                   const PerceptionResult* result,
                                   const EnhanceStats& enhance_stats,
-                                  double vision_ms, double frame_ms) {
+                                  double vision_ms, double frame_ms,
+                                  const ControlResult* command = nullptr) {
   std::ostringstream camera;
   camera << "camera: mount " << meta.mount[0] << " " << meta.mount[1] << " "
          << meta.mount[2] << " p/r/y " << std::fixed << std::setprecision(1)
@@ -326,9 +327,18 @@ std::vector<std::string> hudLines(const std::string& pipeline,
            << " · sharp " << std::setprecision(2) << enhance_stats.sharpness
            << " · vision " << std::setprecision(1) << vision_ms
            << " ms · frame " << frame_ms << " ms";
+  std::ostringstream motion;
+  if (command) {
+    motion << std::fixed << std::setprecision(2) << "target " << command->speed_mps
+           << " m/s · yaw " << command->omega << " rad/s · wheels L "
+           << std::setprecision(1) << command->left_motor_rad_s << " / R "
+           << command->right_motor_rad_s << " rad/s";
+  } else {
+    motion << "Waiting for camera and control data";
+  }
   return {"Autonomous Car Vision Lab", "project: " + project, "world: " + world,
           pipeline, "image: " + image_processing, camera.str(), tracking.str(),
-          "status: " + status};
+          motion.str(), "status: " + status};
 }
 
 }  // namespace
@@ -518,6 +528,9 @@ int main(int argc, char** argv) {
   }, params.hud);
 
   std::string status = guard_reset ? "START POSE RESET" : "driving";
+  hud.show(hudLines(pipeline, root.filename().string(), world_name, image_processing,
+                    meta, 0.0, 0.0, 0.0, status, nullptr, EnhanceStats{}, 0.0, 0.0),
+           guard_reset);
   std::string stop_reason = "max-steps";
   int exit_code = EXIT_SUCCESS;
 
@@ -660,8 +673,8 @@ int main(int argc, char** argv) {
       if (hud.enabled() && step % std::max(1, params.hud.every) == 0) {
         hud.show(hudLines(pipeline, root.filename().string(), world_name, image_processing, meta,
                           result.fit.confidence, result.fit.c, progress_s, status,
-                          &result, enhance_stats, vision_ms, frame_ms),
-                  status == "START POSE RESET");
+                          &result, enhance_stats, vision_ms, frame_ms, &command),
+                  status != "driving");
       }
       if (params.sim.status_every && step % params.sim.status_every == 0) {
         std::cout << "[status] step " << step << " conf " << result.fit.confidence

@@ -68,8 +68,7 @@ def main() -> int:
 
     viewer = None
     if os.environ.get("PROBE_VIEWER", "1").lower() not in ("0", "false", "no"):
-        viewer = viewer_lib.LiveViewer(
-            (P.CAMERA["width"], P.CAMERA["height"]), P.VIEW)
+        viewer = viewer_lib.LiveViewer(bev, P.VIEW)
         print("[probe] live viewer on · q/ESC stops · s saves a PNG")
 
     max_steps = int(os.environ.get("PROBE_STEPS", "0"))

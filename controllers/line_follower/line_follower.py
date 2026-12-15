@@ -206,7 +206,8 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
               progress_m: float, status: str,
               detection: dict | None = None,
               enhance_stats: dict | None = None,
-              timing: dict | None = None) -> list[str]:
+              timing: dict | None = None,
+              command: dict | None = None) -> list[str]:
     """Compact program/tracking lines for the supervisor HUD."""
     mount = camera_meta.get("mount", (0.0, 0.0, 0.0))
     if fit is None:
@@ -225,6 +226,11 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
     if timing:
         tracking += (f" · vision {timing.get('vision_ms', 0.0):.1f} ms · "
                      f"frame {timing.get('frame_ms', 0.0):.1f} ms")
+    motion = "Waiting for camera and control data"
+    if command is not None:
+        motion = (f"target {command['speed_mps']:.2f} m/s · yaw {command['omega']:+.2f} rad/s · "
+                  f"wheels L {command['left_motor_rad_s']:+.1f} / "
+                  f"R {command['right_motor_rad_s']:+.1f} rad/s")
     return [
         "Autonomous Car Vision Lab",
         f"project: {program['project']}",
@@ -235,6 +241,7 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
         f"p/r/y {camera_meta.get('pitch_deg', 0):.1f}/"
         f"{camera_meta.get('roll_deg', 0):.1f}/{camera_meta.get('yaw_deg', 0):.1f}°",
         tracking,
+        motion,
         f"status: {status}",
     ]
 
@@ -396,9 +403,8 @@ def main(argv):
     if args.viewer or P.VIEW["enabled"]:
         try:
             import viewer as viewer_lib              # noqa: E402
-            viewer = viewer_lib.LiveViewer(
-                (P.CAMERA["width"], P.CAMERA["height"]), P.VIEW)
-            print("[viewer] live window enabled · q/ESC stops · s saves a PNG")
+            viewer = viewer_lib.LiveViewer(bev, P.VIEW)
+            print("[viewer] 1 grid · 2 path · 3 dot · q/ESC ends run · s saves a PNG")
         except Exception as exc:
             print(f"[line_follower] viewer unavailable: {exc!r}", file=sys.stderr)
 
@@ -690,7 +696,10 @@ def main(argv):
                     frame, result, camera_meta,
                     {"vision_ms": vision_ms, "frame_ms": frame_ms},
                     program={**program, "status": status,
-                             "step": step, "progress_m": progress_s},
+                             "step": step, "progress_m": progress_s,
+                             "sim_time_s": now_sim, "passes": passes,
+                             "measured_speed_mps": v_true},
+                    command=cmd,
                     raw_frame=raw_frame, enhance_stats=enhance_stats):
                 stop_reason = "viewer-quit"
                 break
@@ -700,8 +709,9 @@ def main(argv):
                                    detection if detector else None,
                                    enhance_stats,
                                    {"vision_ms": vision_ms,
-                                    "frame_ms": frame_ms}),
-                         warning=guard["action"] == "reset" and step < 20)
+                                    "frame_ms": frame_ms},
+                                   command=cmd),
+                         warning=status != "driving")
 
             if P.SIM["status_every"] and step % int(P.SIM["status_every"]) == 0:
                 print(f"[status] step {step} · conf {fit['confidence']:.3f} · "

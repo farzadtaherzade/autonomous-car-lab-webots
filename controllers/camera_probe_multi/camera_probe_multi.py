@@ -90,13 +90,13 @@ def main() -> int:
             meta = calibration.display_meta(cal)
             focal = (device.getWidth() / 2.0) / math.tan(device.getFov() / 2.0)
             bev = perception_lib.Birdseye(
-                P.CAMERA, P.BIRDSEYE, rot=cal["rot"], mount=cal["mount"],
+                dict(P.CAMERA, width=device.getWidth(), height=device.getHeight()),
+                P.BIRDSEYE, rot=cal["rot"], mount=cal["mount"],
                 height=cal["height"], focal=focal)
             prior = bev.row_prior(P.SEGMENTATION["far_row_prior"])
             print(f"[probe] {viewer_name}: {calibration.describe(cal)}")
-        viewer = viewer_lib.LiveViewer((device.getWidth(), device.getHeight()),
-                                       P.VIEW)
-        print(f"[probe] live viewer on {viewer_name} · q/ESC stops · s saves a PNG")
+            viewer = viewer_lib.LiveViewer(bev, P.VIEW)
+            print(f"[probe] live viewer on {viewer_name} · q/ESC stops · s saves a PNG")
 
     step = 0
     for capture in CAPTURES:

@@ -17,7 +17,7 @@ void Hud::show(const std::vector<std::string>& lines, bool warning) {
       const int id = 10 + static_cast<int>(i);
       label_(id, lines[i], cfg_.x, cfg_.y + i * cfg_.line_spacing, cfg_.size,
              colour, cfg_.transparency, cfg_.font);
-      ids_.push_back(id);
+      if (i == ids_.size()) ids_.push_back(id);
     }
   } catch (const std::exception& exc) {
     std::cerr << "[hud] disabled after Webots label error: " << exc.what()
