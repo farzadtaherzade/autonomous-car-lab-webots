@@ -57,7 +57,6 @@ from track import Course               # noqa: E402
 
 PROJECT = HERE.parents[1]
 # تمام مسیرها و آستانهها از .env خوانده میشوند؛ مقادیر پیشفرض همان مقادیر قبلیاند.
-PATH_JSON = P.PATHS["path_json"]
 
 
 def parse_args(argv):
@@ -277,8 +276,6 @@ def capture_poses(robot, camera, course, directory: Path, translation_field,
     import cv2
 
     directory.mkdir(parents=True, exist_ok=True)
-    course_json = json.loads(Path(PATH_JSON).read_text(encoding="utf-8"))
-    start = course_json.get("start", {})
     # آستانهها و تعداد قابها از .env میآیند تا آزمایشها قابلتکرار باشند.
     rng = np.random.default_rng(P.SIM["capture_seed"])
     count = int(P.YOLO["capture_poses"])
@@ -320,11 +317,13 @@ def capture_poses(robot, camera, course, directory: Path, translation_field,
                 "s": truth["s"], "lateral": truth["lateral"],
             }) + "\n")
     print(f"[line_follower] captured {count} poses in {directory}")
-    return start
 
 
 def main(argv):
     args = parse_args(argv)
+    path_json = Path(args.path_json)
+    if not path_json.is_absolute() and not path_json.is_file():
+        path_json = PROJECT / path_json
 
     from controller import Supervisor           # only importable inside Webots
 
@@ -340,8 +339,8 @@ def main(argv):
         motor.setPosition(float("inf"))
         motor.setVelocity(0.0)
 
-    course_json = json.loads(Path(args.path_json).read_text(encoding="utf-8"))
-    course = Course.from_json(Path(args.path_json))
+    course_json = json.loads(path_json.read_text(encoding="utf-8"))
+    course = Course.from_json(path_json)
     calibration_issues = check_calibration(course_json)
     if calibration_issues:
         print(f"[line_follower] CALIBRATION MISMATCH: {calibration_issues}", file=sys.stderr)

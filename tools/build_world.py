@@ -17,6 +17,8 @@ writes two files:
 Nothing is written unless the whole world builds, and ``--check`` builds it,
 prints the summary and exits without touching the files.
 
+Use ``--track s_curve`` to generate the separate S-curve tuning course.
+
 Geometry conventions (Webots, coordinateSystem "NUE")
 -----------------------------------------------------
 * A ``rotation 0 1 0 a`` turns a box's local +X to ``(cos a, 0, -sin a)``,
@@ -203,7 +205,22 @@ def camera_rotation() -> tuple[float, float, float, float]:
 # --------------------------------------------------------------------------
 # centreline: ordered polyline through the segment joints
 # --------------------------------------------------------------------------
-def build_centreline():
+def s_curve_segments():
+    """Two straights joined by a smooth lane change with alternating curvature."""
+    points = [(-2.8, -0.72)]
+    for i in range(31):
+        t = i / 30
+        blend = t**3 * (10 + t * (-15 + 6 * t))
+        points.append((-2.15 + 4.1 * t, -0.72 + 1.44 * blend))
+    points.append((2.8, 0.72))
+    return [
+        ((x0 + x1) / 2, (z0 + z1) / 2, math.atan2(z0 - z1, x1 - x0),
+         math.hypot(x1 - x0, z1 - z0))
+        for (x0, z0), (x1, z1) in zip(points, points[1:])
+    ]
+
+
+def build_centreline(segments=SEGMENTS):
     """Return (points, course_length, joints, terminal_gap).
 
     Each segment is a straight run; consecutive segments meet within a couple
@@ -214,7 +231,7 @@ def build_centreline():
     the first one starts, so this is an open course, not a lap. The controller
     drives to the end and the supervisor resets the car to the start.
     """
-    ends = [segment_ends(*seg) for seg in SEGMENTS]
+    ends = [segment_ends(*seg) for seg in segments]
     points: list[tuple[float, float]] = [ends[0][0]]
     joints = []
     for i, ((p0, p1), (q0, q1)) in enumerate(zip(ends, ends[1:])):
@@ -423,16 +440,20 @@ def wheel(name: str, z: float) -> str:
     )
 
 
-def robot() -> str:
+def robot(start=(START_X, START_Z, START_YAW), path_argument=None) -> str:
     ax, ay, az, angle = camera_rotation()
+    start_x, start_z, start_yaw = start
+    controller_args = ""
+    if path_argument is not None:
+        controller_args = f"  controllerArgs [ \"--path-json\" {json.dumps(path_argument)} ]\n"
     return (
         # R2027a has no standalone Supervisor node any more: a supervisor is a
         # Robot with `supervisor TRUE`, which is what the controller needs to
         # read its own ground-truth pose.
         "Robot {\n"
         "  supervisor TRUE\n"
-        f"  translation {fmt(START_X)} {fmt(RIDE_HEIGHT)} {fmt(START_Z)}\n"
-        f"  rotation 0 1 0 {fmt(START_YAW)}\n"
+        f"  translation {fmt(start_x)} {fmt(RIDE_HEIGHT)} {fmt(start_z)}\n"
+        f"  rotation 0 1 0 {fmt(start_yaw)}\n"
         "  children [\n"
         "    Shape {\n"
         "      appearance PBRAppearance {\n"
@@ -490,42 +511,46 @@ def robot() -> str:
         f"    mass {fmt(P.WORLD['body_mass'])}\n"
         "  }\n"
         '  controller "line_follower"\n'
-        "}\n"
+        + controller_args
+        + "}\n"
     )
 
 
-def build_world() -> str:
+def build_world(segments=SEGMENTS, start=(START_X, START_Z, START_YAW), *,
+                path_argument=None, decal_overlap=0.0, include_obstacles=True) -> str:
     parts = ["#VRML_SIM R2027a utf8\n\n"]
     parts.append(world_info())
     parts.append(viewpoint())
     parts.append(floor())
-    for i, (x, z, yaw, length) in enumerate(SEGMENTS):
+    # A small overlap bridges the edges of rectangular decals on short curves.
+    for i, (x, z, yaw, length) in enumerate(segments):
         parts.append(
-            decal(x, z, yaw, length, ROAD_WIDTH, ROAD_TOP, ROAD_THICKNESS,
+            decal(x, z, yaw, length + decal_overlap, ROAD_WIDTH, ROAD_TOP, ROAD_THICKNESS,
                   (0.78, 0.78, 0.78), f"road_segment_{i}")
         )
-    for i, (x, z, yaw, length) in enumerate(SEGMENTS):
+    for i, (x, z, yaw, length) in enumerate(segments):
         parts.append(
-            decal(x, z, yaw, length, LINE_WIDTH, LINE_TOP, LINE_THICKNESS,
+            decal(x, z, yaw, length + decal_overlap, LINE_WIDTH, LINE_TOP, LINE_THICKNESS,
                   (0.015, 0.015, 0.015), f"black_line_{i}")
         )
-    parts.append(start_line(START_X, START_Z, START_YAW))
-    parts.append(obstacles())
-    parts.append(robot())
+    parts.append(start_line(*start))
+    if include_obstacles:
+        parts.append(obstacles())
+    parts.append(robot(start, path_argument))
     return "".join(parts)
 
 
-def path_document(points, course_length, terminal_gap) -> dict:
+def path_document(points, course_length, terminal_gap, world_path, start, note) -> dict:
     return {
-        "world": "worlds/test_track.wbt",
+        "world": world_path,
         "loop": False,
-        "note": "open course: the pavement ends 7.4 m from where it starts",
+        "note": note,
         "course_length_m": round(course_length, 4),
         "terminal_gap_m": round(terminal_gap, 4),
         "road_width_m": ROAD_WIDTH,
         "line_width_m": LINE_WIDTH,
         "points": [[round(x, 5), round(z, 5)] for x, z in points],
-        "start": {"x": START_X, "z": START_Z, "yaw": START_YAW},
+        "start": dict(zip(("x", "z", "yaw"), start)),
         "vehicle": {
             "wheel_x": WHEEL_X,
             "track_width_m": TRACK_WIDTH,
@@ -546,16 +571,27 @@ def path_document(points, course_length, terminal_gap) -> dict:
 def main() -> int:
     here = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=here / "worlds" / "test_track.wbt",
-                        help="world file to write (default: worlds/test_track.wbt)")
+    parser.add_argument("--track", choices=("test_track", "s_curve"), default="test_track")
+    parser.add_argument("--out", type=Path, help="override worlds/<track>.wbt")
     parser.add_argument("--path-out", type=Path, default=None,
                         help="centreline JSON (default: alongside the world)")
     parser.add_argument("--check", action="store_true",
                         help="build and validate without writing")
     args = parser.parse_args()
 
-    points, course_length, joints, terminal_gap = build_centreline()
-    world = build_world()
+    out = args.out or here / "worlds" / f"{args.track}.wbt"
+    path_out = args.path_out or out.with_suffix(".path.json")
+    new_track = args.track == "s_curve"
+    segments = s_curve_segments() if new_track else SEGMENTS
+    start = (-2.62, -0.72, 0.0) if new_track else (START_X, START_Z, START_YAW)
+    points, course_length, joints, terminal_gap = build_centreline(segments)
+    path_ref = path_out.resolve()
+    if path_ref.is_relative_to(here):
+        path_ref = path_ref.relative_to(here)
+    world = build_world(segments, start,
+                        path_argument=path_ref.as_posix() if new_track else None,
+                        decal_overlap=0.045 if new_track else 0.0,
+                        include_obstacles=not new_track)
 
     # --- validation ------------------------------------------------------
     balance = world.count("{") - world.count("}")
@@ -569,22 +605,28 @@ def main() -> int:
     if terminal_gap < P.WORLD["terminal_gap_min"]:
         raise SystemExit("centreline closes into a loop - set loop=True in path data")
 
-    print(f"segments      : {len(SEGMENTS)}")
+    print(f"segments      : {len(segments)}")
     print(f"nodes/braces  : {world.count('{')} balanced")
     print(f"centreline    : {len(points)} points, {course_length:.2f} m course (open)")
     print(f"segment joints: worst gap {worst_gap * 1000:.1f} mm")
     print(f"terminal gap  : {terminal_gap:.2f} m (open course, car resets at the end)")
-    print(f"start pose    : ({START_X:.2f}, {START_Z:.2f}) yaw {START_YAW:.2f} rad")
+    print(f"start pose    : ({start[0]:.2f}, {start[1]:.2f}) yaw {start[2]:.2f} rad")
 
     if args.check:
         print("check only - nothing written")
         return 0
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(world, encoding="utf-8")
-    print(f"wrote         : {args.out}")
-    path_out = args.path_out or args.out.with_suffix(".path.json")
-    path_out.write_text(json.dumps(path_document(points, course_length, terminal_gap),
+    out.parent.mkdir(parents=True, exist_ok=True)
+    path_out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(world, encoding="utf-8")
+    print(f"wrote         : {out}")
+    world_ref = out.resolve()
+    if world_ref.is_relative_to(here):
+        world_ref = world_ref.relative_to(here)
+    note = ("open S-curve with straight approach and exit" if new_track else
+            "open course: the pavement ends 7.4 m from where it starts")
+    path_out.write_text(json.dumps(path_document(points, course_length, terminal_gap,
+                                                world_ref.as_posix(), start, note),
                                    indent=2), encoding="utf-8")
     print(f"wrote         : {path_out}")
     return 0

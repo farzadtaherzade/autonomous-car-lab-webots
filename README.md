@@ -92,6 +92,9 @@ The report files are already written when that happens.
 
 Example rendered from a synthetic camera frame using the classical EM detector.
 
+For a recorded Webots camera example, a second track, and a two-speed tuning
+experiment, see the [S-curve test guide](docs/S_CURVE_TEST.md).
+
 The Python GUI command above opens **Autonomous Car - Vision Lab** as soon
 as the controller processes its first frame. Add `--detector yolo` to its
 `LINE_FOLLOWER_ARGS` to see the YOLO run. Set `VIEW_ENABLED=true` in `.env`
