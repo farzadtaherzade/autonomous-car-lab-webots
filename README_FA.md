@@ -2,6 +2,8 @@
 
 [README انگلیسی](README.md) · [راهنمای کامل فارسی](docs/GUIDE_FA.md)
 
+[ساخت C++](docs/CPP_BUILD.md) · [مقایسهٔ Python و C++](docs/CPP_VS_PYTHON.md) · [راهنمای فنی فارسی](docs/DEEP_DIVE_FA.md)
+
 کنترلری برای Webots R2027a که خط سیاه باریک ۴۵ میلیمتری را با یک دوربین جلو و
 کنترل pure pursuit دنبال میکند. هر فریم ثبت میشود تا سرعت، حافظه، تشخیص و خطای
 ردیابی بعداً قابل بررسی باشد.
@@ -23,26 +25,15 @@
 
 ## ۱. پیشنیازها
 
-- Webots R2027a
-- محیط مجازی Python 3.11 در `.venv` (محلی است و در Git نیست)
-- وابستگیهای `requirements.txt`
-
-برای هر دستور Python از `.venv` استفاده کنید؛ `python` روی PATH نسخهٔ دیگری است
-و numpy ندارد.
+ابتدا Webots R2027a و [uv](https://docs.astral.sh/uv/getting-started/installation/) را نصب کنید. دستورها را در PowerShell از ریشهٔ مخزن اجرا کنید.
 
 ```powershell
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-# یا: .venv\Scripts\python.exe -m pip install -r requirements.txt
+uv venv --python 3.11 .venv
+uv pip install --python .venv/Scripts/python.exe numpy opencv-python psutil
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-یکبار الگوی تنظیمات را کپی کنید:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-متغیرهای محیطی واقعی بر `.env` غلبه میکنند. بارگذار تنظیمات `config.py` است و
-فقط از کتابخانهٔ استاندارد استفاده میکند.
+این وابستگی‌ها برای کنترلر کلاسیک، نمایشگر و آزمون آفلاین کافی‌اند. فایل `requirements.txt` محیط اولیه با CUDA را ثبت می‌کند. متغیرهای محیطی بر `.env` اولویت دارند.
 
 ## ۲. آزمون تشخیص در ده ثانیه
 
@@ -67,26 +58,26 @@ Copy-Item .env.example .env
 
 ### رابط گرافیکی Webots
 
+در همین PowerShell وباتس را باز کنید تا کنترلر با پایتون محیط مجازی اجرا شود. برای نصب سفارشی، `WEBOTS_HOME` را روی پوشهٔ نصب بگذارید.
+
 ```powershell
-.venv\Scripts\python.exe tools\build_world.py
+if (-not $env:WEBOTS_HOME) { $env:WEBOTS_HOME = 'C:\Program Files\Webots' }
+$webots = Join-Path $env:WEBOTS_HOME 'msys64\ucrt64\bin\webotsw.exe'
+$env:PATH = "$PWD\.venv\Scripts;$(Split-Path $webots);$env:PATH"
+& $webots --mode=realtime worlds\test_track.wbt
 ```
 
-`worlds/test_track.wbt` را در Webots باز کنید و Play را بزنید. لاگها در
-`logs/<timestamp>_test_track.path/` نوشته میشوند و شامل `frames.jsonl`،
-`summary.md`، `run.json`، `report.md` و `report.json`اند.
+در Webots دکمهٔ Play را بزنید. نام پوشهٔ آخرین اجرا در `logs/latest.txt` ثبت می‌شود. در آن پوشه، `frames.jsonl`، `run.json` و گزارش‌های Markdown و JSON را پیدا می‌کنید. برای تغییر محل ذخیره، `PATH_LOG_ROOT` را تنظیم کنید.
 
-**در حین اجرای شبیه‌سازی فایل جهان را ذخیره نکنید.** Webots موقعت فعلی ربات،
-موقعیت مفصل‌ها و سرعت‌ها را داخل `test_track.wbt` می‌نویسد؛ اجرای بعدی از وسط
-مسیر و با دوربین چرخیده شروع می‌شود. از **File → Reload World** استفاده کنید یا
-Webots را بدون ذخیره ببندید. اگر اشتباهی ذخیره شد، با
-`git restore worlds/test_track.wbt` فایل را برگردانید.
+اگر Webots را از منوی Start باز می‌کنید، مسیر کامل `.venv/Scripts/python.exe` را در تنظیمات مفسر Python وارد کنید. پس از تغییر مسیر یا کالیبراسیون، `tools/build_world.py` را با پایتون محیط مجازی اجرا کنید. برای شروع دوباره، Reload World را بزنید.
 
 ### اجرای headless
 
+ابتدا متغیرهای `$webots` و `PATH` را طبق بخش رابط گرافیکی تنظیم کنید.
+
 ```powershell
-$env:LINE_FOLLOWER_ARGS = "--max-steps 6000 --detector yolo --tag demo"
-$env:PATH = "$PWD\.venv\Scripts;C:\Program Files\Webots\msys64\ucrt64\bin;$env:PATH"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
+$env:LINE_FOLLOWER_ARGS = "--max-steps 200 --detector classical --tag demo"
+& $webots --mode=fast --batch --stdout --stderr worlds\test_track.wbt
 ```
 
 گاهی Webots پس از اتمام کنترلر در حالت `--batch` باز میماند؛ فایلهای گزارش
@@ -204,6 +195,13 @@ flowchart LR
 
 ## ۶. گردش کار YOLO
 
+برای اجرای مدل موجود، وابستگی‌های اختیاری را نصب کنید. آموزش با `--device 0` به GPU سازگار با CUDA نیاز دارد.
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe ultralytics
+.venv/Scripts/python.exe tools/demo_line_detection.py --detector yolo --no-window
+```
+
 مدل موجود `yolov8n-seg` با ۳۰ epoch و اندازه تصویر ۳۲۰ آموزش دیده است؛
 پیشفرض `params.TRAIN` برابر ۶۰/۶۴۰ است، پس برای بازتولید باید کلیدها را بدهید.
 
@@ -219,7 +217,7 @@ flowchart LR
 
 ```powershell
 $env:LINE_FOLLOWER_ARGS = "--capture-poses logs/probe/poses --detector yolo"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
+& $webots --mode=fast --batch --stdout --stderr worlds\test_track.wbt
 .venv\Scripts\python.exe tools\check_live_frames.py logs\probe\poses
 ```
 
@@ -243,12 +241,24 @@ $env:LINE_FOLLOWER_ARGS = "--capture-poses logs/probe/poses --detector yolo"
 شد. دوهای قدیمیتر که در آنها مانع مسیر را مسدود میکرد فقط بهصورت محلی نگه
 داشته شدهاند؛ جزئیات در راهنمای فارسی است.
 
-## ۸. گزارشها و لاگها
+## ۸. گزارش‌ها و لاگ‌ها
 
-`report.md` و `report.json` در پایان هر دو نوشته میشوند: سرعت واقعی از اختلاف
-موقعت Supervisor، سرعت فرمانی، نرخ کنترل و بینایی، RSS و پیک GPU، تأخیر و نرخ
-تشخیص YOLO، باقیمانده و پوشش برازش، خطای جانبی و جزئیات قطعهها. شاخصهای
-ثبتنشده `not recorded` میشوند. بازسازی دوهای قدیمی:
+`report.md` و `report.json` در پایان هر اجرا نوشته می‌شوند و سرعت اندازه‌گیری‌شده،
+سرعت فرمانی، زمان پردازش تصویر، مصرف حافظه، تأخیر و نرخ تشخیص YOLO،
+پوشش برازش و خطای جانبی را ثبت می‌کنند. گزارش و HUD زبان کنترلر، روش تشخیص و نوع
+تقویت تصویر را نشان می‌دهند. روش کلاسیک از EM استفاده می‌کند. در پایتون
+OpenCV می‌تواند برای تیز کردن تصویر و نمایشگر استفاده شود. YOLO در پایتون
+با Ultralytics/PyTorch و در C++ با ONNX Runtime اجرا می‌شود.
+
+برای مقایسهٔ دو اجرای پایان‌یافته، نام پوشه‌ها را در دستور زیر جایگزین کنید.
+برای سنجش تفاوت زبان‌ها، مسیر، روش تشخیص، تنظیمات مدل و سقف گام را یکسان بگیرید.
+
+```powershell
+.venv\Scripts\python.exe tools\run_report.py --compare logs\PY_RUN logs\CPP_RUN
+```
+
+برای اجرای دسته‌ای از `--max-steps N` استفاده کنید تا کنترلر پیش از بستن Webots
+گزارش را بنویسد. گزارش اجراهای قدیمی با دستور زیر بازسازی می‌شود.
 
 ```powershell
 .venv\Scripts\python.exe tools\run_report.py --all

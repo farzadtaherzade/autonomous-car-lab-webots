@@ -270,8 +270,13 @@ std::string render(const Json& metrics) {
   out << "## Run\n\n";
   out << "- steps: " << run["steps"].dump() << " · sim time: "
       << fmtValue(run["sim_time_s"]) << " s\n";
+  out << "- implementation: " << fmtValue(run["implementation"])
+      << " · controller: " << fmtValue(run["controller"]) << "\n";
   out << "- detector: `" << fmtValue(run["detector"], "classical")
       << "` · source hash: `" << fmtValue(run["source_hash"]) << "`\n";
+  out << "- algorithm: " << fmtValue(run["algorithm"])
+      << " · runtime: " << fmtValue(run["detector_runtime"]) << "\n"
+      << "- image processing: " << fmtValue(run["image_processing"]) << "\n";
   out << "- stop reason: " << fmtValue(run["stop_reason"]) << " · passes: "
       << fmtValue(run["passes"]) << " · excursions: "
       << fmtValue(run["arena_excursions"]) << "\n\n";
@@ -288,6 +293,10 @@ std::string render(const Json& metrics) {
   out << "- vision latency: "
       << fmtStat(speed["vision_ms"].is_null()
                      ? std::nullopt : std::optional<Json>(speed["vision_ms"]), " ms")
+      << "\n";
+  out << "- image enhancement latency: "
+      << fmtStat(speed["enhancement_ms"].is_null()
+                     ? std::nullopt : std::optional<Json>(speed["enhancement_ms"]), " ms")
       << "\n";
   out << "- control period: "
       << fmtStat(speed["control_period_ms"].is_null()
@@ -308,7 +317,8 @@ std::string render(const Json& metrics) {
       << " · warm-up: " << fmtValue(mem.value("warm_up_ms", Json(nullptr))) << " ms\n\n";
 
   out << "## Detection\n\n";
-  out << "- detection rate (> 0.25 confidence): " << rate << "\n";
+  out << "- YOLO detection rate (> " << fmtValue(det["detection_cut"])
+      << " confidence): " << rate << "\n";
   out << "- longest streak without a line: "
       << fmtValue(det["longest_lost_streak"]) << " frames\n";
   out << "- detection confidence: "
@@ -430,6 +440,10 @@ Json collectReport(const std::filesystem::path& run_dir, const ReportParams& cfg
   report["run"]["sim_time_s"] = times.empty() ? Json(nullptr)
       : Json(roundTo(times.back(), 3));
   report["run"]["detector"] = jsonOrNull(meta, "detector");
+  for (const char* key : {"controller", "implementation", "algorithm", "detector_runtime",
+                         "image_processing", "world_name", "timestep_ms", "course_length_m"}) {
+    report["run"][key] = jsonOrNull(meta, key);
+  }
   report["run"]["stop_reason"] = noteText(notes, "stop reason");
   report["run"]["passes"] = noteText(notes, "passes");
   report["run"]["arena_excursions"] = noteText(notes, "arena excursions");
@@ -438,6 +452,8 @@ Json collectReport(const std::filesystem::path& run_dir, const ReportParams& cfg
   report["speed"]["measured_mps"] = nullable(stats(v_true, 1.0, cfg));
   report["speed"]["commanded_mps"] = nullable(stats(speed, 1.0, cfg));
   report["speed"]["vision_ms"] = nullable(stats(vision, 1.0, cfg));
+  report["speed"]["enhancement_ms"] =
+      nullable(stats(values(records, "enhance_ms"), 1.0, cfg));
   report["speed"]["control_period_ms"] = nullable(stats(period, 1.0, cfg));
   double period_mean = 0.0;
   for (double value : period) period_mean += value;
@@ -458,6 +474,7 @@ Json collectReport(const std::filesystem::path& run_dir, const ReportParams& cfg
     report["memory"][key] = jsonOrNull(meta, key);
   }
 
+  report["detection"]["detection_cut"] = cfg.detection_cut;
   report["detection"]["detection_rate"] = det_conf.empty() ? Json(nullptr)
       : Json(roundTo(static_cast<double>(std::count_if(
             det_conf.begin(), det_conf.end(), [&](double value) {

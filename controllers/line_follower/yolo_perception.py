@@ -74,6 +74,7 @@ class YoloLineDetector:
                 self.detect(frame)
             else:
                 raise
+        self.info["device"] = self.device
         self.info["warm_up_ms"] = round((time.perf_counter() - started) * 1000, 2)
         return self.info
 

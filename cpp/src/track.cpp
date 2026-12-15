@@ -2,18 +2,14 @@
 
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 #include <limits>
 #include <nlohmann/json.hpp>
 
 namespace lab {
 
-Course Course::fromJson(const std::filesystem::path& path) {
-  std::ifstream in(path);
-  nlohmann::json data;
-  in >> data;
+Course Course::fromJson(const nlohmann::json& data) {
   Course course;
-  const auto& points_json = data["points"];
+  const auto& points_json = data.at("points");
   for (size_t i = 0; i < points_json.size(); ++i) {
     course.points_.push_back(points_json[i].at(0).get<double>());
     course.points_.push_back(points_json[i].at(1).get<double>());

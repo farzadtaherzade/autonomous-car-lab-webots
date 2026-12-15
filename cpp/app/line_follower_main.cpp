@@ -38,6 +38,36 @@ using namespace lab;
 
 namespace {
 
+std::vector<std::string> checkCalibration(const nlohmann::json& course,
+                                          const Params& params) {
+  std::vector<std::string> issues;
+  const auto camera = course.value("camera", nlohmann::json::object());
+  const auto vehicle = course.value("vehicle", nlohmann::json::object());
+  const auto compare = [&](const nlohmann::json& section, const char* key,
+                           double expected, const char* label) {
+    if (std::abs(section.value(key, 0.0) - expected) <= params.sim.cal_tolerance)
+      return;
+    std::ostringstream message;
+    message << label << ' ';
+    if (section.contains(key)) message << section.at(key).dump();
+    else message << "None";
+    message << " != " << nlohmann::json(expected).dump();
+    issues.push_back(message.str());
+  };
+  if (!camera.empty()) {
+    compare(camera, "mount_height_m", params.camera.mount_height_m, "camera mount");
+    compare(camera, "pitch_deg", params.camera.pitch_deg, "camera pitch");
+    compare(camera, "hfov_deg", params.camera.hfov_deg, "camera hfov");
+    if (camera.value("width", 0) != params.camera.width ||
+        camera.value("height", 0) != params.camera.height)
+      issues.emplace_back("camera resolution differs from the built world");
+  }
+  if (!vehicle.empty()) {
+    compare(vehicle, "track_width_m", params.vehicle.track_width_m, "track width");
+  }
+  return issues;
+}
+
 struct Args {
   int max_steps{0};
   std::string tag;
@@ -177,20 +207,17 @@ std::string fileHash16(const fs::path& path) {
 
 std::string sourceHash(const fs::path& root) {
   lab::Sha256 digest;
-  const fs::path controller = root / "controllers" / "line_follower";
-  for (const char* name : {"line_follower.py", "perception.py", "control.py",
-                           "track.py", "params.py", "logger.py", "report.py",
-                           "calibration.py", "yolo_perception.py", "viewer.py",
-                           "hud.py"}) {
-    const fs::path path = controller / name;
+  const fs::path cpp = root / "cpp";
+  std::vector<fs::path> paths{cpp / "CMakeLists.txt"};
+  for (const char* directory : {"app", "src", "include", "cmake"}) {
+    for (const auto& entry : fs::recursive_directory_iterator(cpp / directory)) {
+      if (entry.is_regular_file()) paths.push_back(entry.path());
+    }
+  }
+  std::sort(paths.begin(), paths.end());
+  for (const auto& path : paths) {
     std::ifstream in(path, std::ios::binary);
     if (!in) continue;
-    digest.update(std::string(std::istreambuf_iterator<char>(in),
-                              std::istreambuf_iterator<char>()));
-  }
-  const fs::path config = root / "config.py";
-  std::ifstream in(config, std::ios::binary);
-  if (in) {
     digest.update(std::string(std::istreambuf_iterator<char>(in),
                               std::istreambuf_iterator<char>()));
   }
@@ -272,8 +299,9 @@ double pyRound(double value, int digits) {
   return std::nearbyint(value * scale) / scale;
 }
 
-std::vector<std::string> hudLines(const Args& args, const std::string& project,
-                                  const std::string& world, const std::string& source,
+std::vector<std::string> hudLines(const std::string& pipeline,
+                                  const std::string& project,
+                                  const std::string& world, const std::string& image_processing,
                                   const CameraMeta& meta, double confidence,
                                   double error, double progress, const std::string& status,
                                   const PerceptionResult* result,
@@ -299,8 +327,8 @@ std::vector<std::string> hudLines(const Args& args, const std::string& project,
            << " · vision " << std::setprecision(1) << vision_ms
            << " ms · frame " << frame_ms << " ms";
   return {"Autonomous Car Vision Lab", "project: " + project, "world: " + world,
-          "controller: line_follower · detector: " + args.detector,
-          "source: " + source, camera.str(), tracking.str(), "status: " + status};
+          pipeline, "image: " + image_processing, camera.str(), tracking.str(),
+          "status: " + status};
 }
 
 }  // namespace
@@ -316,7 +344,15 @@ int main(int argc, char** argv) {
   api.setMotorPositionInf();
   api.setMotorVelocity(0.0, 0.0);
 
-  Course course = Course::fromJson(args.path_json);
+  std::ifstream course_file(args.path_json);
+  nlohmann::json course_json;
+  course_file >> course_json;
+  const Course course = Course::fromJson(course_json);
+  const auto calibration_issues = checkCalibration(course_json, params);
+  if (!calibration_issues.empty()) {
+    std::cerr << "[line_follower] CALIBRATION MISMATCH: "
+              << nlohmann::json(calibration_issues).dump() << '\n';
+  }
   const std::vector<double> start_xyz = {
       course.startX(), params.sim.start_height_m, course.startZ()};
 
@@ -415,8 +451,26 @@ int main(int argc, char** argv) {
 #endif
   }
 
+  const std::string algorithm = detector_requested ? "YOLO segmentation" : "Classical EM";
+  const std::string detector_runtime = detector_requested ? "ONNX Runtime" : "Eigen/C++";
+  std::string image_processing = "disabled";
+  if (params.enhance.enabled) {
+    image_processing = "C++ CLAHE";
+    if (params.enhance.unsharp_amount > 0 && params.enhance.unsharp_sigma > 0 &&
+        params.enhance.unsharp_radius > 0) {
+      image_processing += " + C++ Unsharp";
+    }
+  }
+  const std::string pipeline = "C++ · " + algorithm + " · " + detector_runtime;
+  std::cout << "[program] controller: " << pipeline << "\n"
+            << "[program] image: " << image_processing << "\n";
+
   ordered_json logger_meta;
-  logger_meta["controller"] = "line_follower";
+  logger_meta["controller"] = "line_follower_cpp";
+  logger_meta["implementation"] = "C++";
+  logger_meta["algorithm"] = algorithm;
+  logger_meta["detector_runtime"] = detector_runtime;
+  logger_meta["image_processing"] = image_processing;
   logger_meta["world"] = world_path;
   logger_meta["world_name"] = world_name;
   logger_meta["source_hash"] = source;
@@ -450,7 +504,7 @@ int main(int argc, char** argv) {
   logger_meta["timestep_ms"] = api.basicTimeStep();
   logger_meta["devices"] = {"front_camera", "left_motor", "right_motor"};
   logger_meta["course_length_m"] = course.length();
-  logger_meta["calibration_issues"] = {};
+  logger_meta["calibration_issues"] = calibration_issues;
   logger_meta["camera_measured"] = {
       {"mount_m", meta.mount}, {"pitch_deg", meta.pitch_deg},
       {"reading", meta.reading}, {"offset_error_mm", meta.mount_error_m * 1000.0}};
@@ -465,6 +519,7 @@ int main(int argc, char** argv) {
 
   std::string status = guard_reset ? "START POSE RESET" : "driving";
   std::string stop_reason = "max-steps";
+  int exit_code = EXIT_SUCCESS;
 
   int step = 0;
   int passes = 0;
@@ -554,6 +609,7 @@ int main(int argc, char** argv) {
         passes += finished ? 1 : 0;
         excursions += strayed && !finished ? 1 : 0;
         teleportToStart(api, self, start_xyz, course.startYaw());
+        api.setMotorVelocity(0.0, 0.0);
         integral = 0.0;
         last_position = start_xyz;
         last_time = api.time();
@@ -602,7 +658,7 @@ int main(int argc, char** argv) {
       logger.step(row);
 
       if (hud.enabled() && step % std::max(1, params.hud.every) == 0) {
-        hud.show(hudLines(args, root.filename().string(), world_name, source, meta,
+        hud.show(hudLines(pipeline, root.filename().string(), world_name, image_processing, meta,
                           result.fit.confidence, result.fit.c, progress_s, status,
                           &result, enhance_stats, vision_ms, frame_ms),
                   status == "START POSE RESET");
@@ -615,7 +671,8 @@ int main(int argc, char** argv) {
       ++step;
     }
   } catch (const std::exception& exc) {
-    stop_reason = "interrupted";
+    exit_code = EXIT_FAILURE;
+    stop_reason = std::string("exception: ") + exc.what();
     std::cerr << "[line_follower] fatal: " << exc.what() << "\n";
   }
 
@@ -630,10 +687,12 @@ int main(int argc, char** argv) {
       {"stop reason", stop_reason},
       {"passes", passes},
       {"arena excursions", excursions},
-      {"calibration issues", "none"},
+      {"calibration issues", calibration_issues.empty()
+                                 ? ordered_json("none")
+                                 : ordered_json(calibration_issues)},
       {"wall clock", std::to_string(static_cast<int>(std::nearbyint(wall_s))) + " s"},
   });
   writeReport(logger.dir(), params.report);
   std::cout << "[line_follower] summary: " << logger.dir().string() << "\n";
-  return 0;
+  return exit_code;
 }

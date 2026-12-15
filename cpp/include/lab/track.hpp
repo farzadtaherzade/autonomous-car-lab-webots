@@ -1,5 +1,5 @@
 #pragma once
-#include <filesystem>
+#include <nlohmann/json_fwd.hpp>
 #include <vector>
 
 namespace lab {
@@ -13,7 +13,7 @@ struct Projection {
 
 class Course {
  public:
-  static Course fromJson(const std::filesystem::path& path);
+  static Course fromJson(const nlohmann::json& data);
   Projection project(double x, double z) const;
   double length() const { return length_; }
   const std::vector<double>& points() const { return points_; }

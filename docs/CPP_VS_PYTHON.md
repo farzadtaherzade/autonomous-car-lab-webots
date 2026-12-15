@@ -7,6 +7,8 @@ same `frames.jsonl`/`run.json` field names and numeric outputs within fixed
 tolerances; timing and RSS fields are excluded from parity because they are
 inherently run-dependent.
 
+See the [C++ setup guide](CPP_BUILD.md) for build steps. Benchmark numbers below are from earlier runs.
+
 ## 1. Scope and parity contract
 
 | Area | Python | C++ | Status |
@@ -22,7 +24,7 @@ inherently run-dependent.
 | Live camera viewer (raw/enhanced/mask panels, grid + crosshair, overlays) | yes (OpenCV GUI) | no | **not ported** (no OpenCV C++ GUI on this machine); detection/status/timing are on the Webots HUD in both |
 | YOLO segmentation inference | yes (PyTorch/Ultralytics, CUDA) | yes (ONNX Runtime CPU) | parity verified (offline + 200-step Webots) |
 | YOLO training, synthetic dataset generation, live-frame gate | yes | no | stays Python by design |
-| `build_world`, `verify_perception`, `demo_line_detection` tools | yes | reserved (`LAB_BUILD_TOOLS`) | **not built** — OpenCV C++ ABI blocker |
+| `build_world`, `verify_perception`, `demo_line_detection` tools | yes | — | Use the Python tools |
 
 The default `SIM_DETECTOR_DEFAULT=classical`, so the shipped C++ controller
 drives identically to Python for normal runs. `--detector yolo` works when the
@@ -51,9 +53,8 @@ Module mapping (same names as Python):
 | `hud.py` | `lab::Hud` | `setLabel` IDs 10-17, disabled on error |
 | `line_follower.py` | `app/line_follower_main.cpp` | CLI/`LINE_FOLLOWER_ARGS`, guard, capture PPM, reset |
 
-Webots is isolated behind `webots_iface.hpp` (`lab::WebotsApi`). The C++ API is
-used by default; `-DLAB_WEBOTS_API=C` selects the C API if ABI symbols fail
-(`CppController.dll` vs `Controller.dll`). The controller executable is copied
+The C++ controller calls the Webots C++ API through `webots_iface.hpp`
+(`lab::WebotsApi`). The controller executable is copied
 to `controllers/line_follower_cpp/` by a `POST_BUILD` step; the Python world
 still names `controller "line_follower"`, and testing uses the generated
 `worlds/test_track_cpp.wbt` (gitignored) so the tracked world is never edited.
@@ -182,8 +183,9 @@ except the same two last-digit fields and the `detection None` vs
   FetchContent (Eigen, JSON) and a Webots-matched MinGW; Python needs only the
   venv. The YOLO build additionally needs the ONNX Runtime package
   (`build_tools/onnxruntime-win-x64-*/`, gitignored). MinGW ABI mismatches
-  against `CppController.dll` are the main fragility (mitigated by the C API
-  fallback). The `-D_stdcall=__stdcall` compile define is required because the
+  against `CppController.dll` can cause link errors. Use the MinGW compiler
+  shipped with the selected Webots installation. The `-D_stdcall=__stdcall`
+  compile define is required because the
   ORT header uses MSVC's `_stdcall` spelling (applied automatically by CMake).
 - **Determinism**: EM/IRLS results match to ~1e-7; timing/RSS are
   non-deterministic in both implementations and excluded from parity.
@@ -193,27 +195,13 @@ except the same two last-digit fields and the `detection None` vs
 
 ## 8. Reproduction
 
-```powershell
-# Build + golden test (classical)
-.venv\Scripts\cmake.exe -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLAB_BUILD_TESTS=ON -DLAB_BUILD_RUN_REPORT=ON ...
-.venv\Scripts\cmake.exe --build cpp/build
-cpp\build\test_perception.exe cpp\tests\fixtures
+1. Build the classical controller and run CTest using the [C++ setup guide](CPP_BUILD.md).
+2. Run the classical Python check with `.venv/Scripts/python.exe tools/verify_perception.py`.
+3. Run each controller for 200 steps on its corresponding world using the [Python launch steps](../README.md#3-run-the-car) and the [C++ launch steps](CPP_BUILD.md#headless-validation). Give each run a distinct tag.
+4. Use `.venv/Scripts/python.exe tools/run_report.py --compare logs/PY_RUN logs/CPP_RUN` with the actual run directory names. Open `frames.jsonl` to investigate frame-level differences. For YOLO, enable ONNX Runtime as described in the build guide, then run `.venv/Scripts/python.exe tools/check_yolo_parity.py`.
 
-# Regenerate goldens after a perception/enhancement change
-.venv\Scripts\python.exe tools\dump_golden.py
+Regenerate the golden fixtures with `tools/dump_golden.py` when deliberately changing perception outputs.
 
-# YOLO build (needs ORT under build_tools/, ONNX model under cpp/models/)
-.venv\Scripts\cmake.exe -S cpp -B cpp/build -DLAB_BUILD_YOLO=ON ...
-cpp\build\yolo_parity.exe cpp\models\line_yolov8n_seg.onnx <frame.ppm> <prefix>
-.venv\Scripts\python.exe tools\check_yolo_parity.py
-
-# Headless parity (200 steps, both controllers)
-.venv\Scripts\cmake.exe -P cpp/cmake/make_cpp_world.cmake
-$env:LINE_FOLLOWER_ARGS = "--max-steps 200 --tag cppcheck"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track_cpp.wbt
-$env:LINE_FOLLOWER_ARGS = "--max-steps 200 --tag pycheck"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
-```
 
 Full Course runs (`--max-steps 1500`) were not completed in this comparison;
 the 200-step runs above are the parity evidence. The C++ live Viewer and the

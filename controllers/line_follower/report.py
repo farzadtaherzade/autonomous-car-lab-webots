@@ -200,6 +200,10 @@ def collect(run_dir: Path) -> dict:
             "steps": steps,
             "sim_time_s": round(float(records["t"][-1]), 3) if records.get("t") else None,
             "detector": meta.get("detector", "classical"),
+            **{key: meta.get(key) for key in (
+                "controller", "implementation", "algorithm", "detector_runtime",
+                "image_processing", "world_name", "timestep_ms", "course_length_m",
+            )},
             "stop_reason": notes.get("stop reason"),
             "passes": notes.get("passes"),
             "arena_excursions": notes.get("arena excursions"),
@@ -209,6 +213,7 @@ def collect(run_dir: Path) -> dict:
             "measured_mps": _stats(v_true),
             "commanded_mps": _stats(speed),
             "vision_ms": _stats(vision),
+            "enhancement_ms": _stats(_values(records, "enhance_ms")),
             "control_period_ms": _stats(period),
             "control_hz": round(1000.0 / float(np.mean(period)), 2)
             if period is not None and np.mean(period) > 0 else None,
@@ -217,6 +222,7 @@ def collect(run_dir: Path) -> dict:
         },
         "memory": memory,
         "detection": {
+            "detection_cut": P.REPORT["detection_cut"],
             "detection_rate": (round(float(np.mean(det_conf > P.REPORT["detection_cut"])), 4)
                                if det_conf is not None else None),
             "det_conf": _stats(det_conf),
@@ -271,7 +277,12 @@ def render(metrics: dict) -> str:
     lines += [
         "## Run", "",
         f"- steps: {run['steps']:,} · sim time: {run['sim_time_s']} s",
+        f"- implementation: {run['implementation'] or 'not recorded'} · "
+        f"controller: {run['controller'] or 'not recorded'}",
         f"- detector: `{run['detector']}` · source hash: `{run['source_hash']}`",
+        f"- algorithm: {run['algorithm'] or 'not recorded'} · "
+        f"runtime: {run['detector_runtime'] or 'not recorded'}",
+        f"- image processing: {run['image_processing'] or 'not recorded'}",
         f"- stop reason: {run['stop_reason'] or 'not recorded'} · "
         f"passes: {run['passes'] if run['passes'] is not None else 'not recorded'} · "
         f"excursions: {run['arena_excursions'] if run['arena_excursions'] is not None else 'not recorded'}",
@@ -280,6 +291,7 @@ def render(metrics: dict) -> str:
         f"- measured (Supervisor pose delta): {_fmt_stat(speed['measured_mps'], ' m/s')}",
         f"- commanded: {_fmt_stat(speed['commanded_mps'], ' m/s')}",
         f"- vision latency: {_fmt_stat(speed['vision_ms'], ' ms')}",
+        f"- image enhancement latency: {_fmt_stat(speed['enhancement_ms'], ' ms')}",
         f"- control period: {_fmt_stat(speed['control_period_ms'], ' ms')} · "
         f"control rate: {speed['control_hz']} Hz · vision rate: {speed['vision_fps']} fps",
         "",
@@ -293,7 +305,7 @@ def render(metrics: dict) -> str:
         f"warm-up: {mem.get('warm_up_ms') if mem.get('warm_up_ms') is not None else 'not recorded'} ms",
         "",
         "## Detection", "",
-        f"- detection rate (> 0.25 confidence): {rate}",
+        f"- YOLO detection rate (> {det['detection_cut']:g} confidence): {rate}",
         f"- longest streak without a line: {det['longest_lost_streak'] if det['longest_lost_streak'] is not None else 'not recorded'} frames",
         f"- detection confidence: {_fmt_stat(det['det_conf'])}",
         f"- mask pixels: {_fmt_stat(det['mask_px'], ' px')}",

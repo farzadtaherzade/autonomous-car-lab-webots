@@ -7,10 +7,12 @@ comparison report.
 
 ## Prerequisites
 
-- Webots R2027a (MinGW UCRT compiler under `msys64/ucrt64/bin`).
-- CMake 3.28+ and Ninja (install into the venv if needed):
+Start with the [Windows setup](../README.md#1-setup). Run the build commands from the repository root.
 
-  ```bash
+- Webots R2027a (MinGW UCRT compiler under `msys64/ucrt64/bin`).
+- Git, CMake 3.28+ and Ninja (install into the venv if needed):
+
+  ```powershell
   uv pip install --python .venv/Scripts/python.exe cmake==3.31.6 ninja==1.13.0
   ```
 
@@ -25,18 +27,20 @@ comparison report.
   `.pt` with opset 11/dynamic axes). Copy `onnxruntime.dll` and
   `onnxruntime_providers_shared.dll` next to the controller `.exe` before
   running in Webots.
-- OpenCV C++ — **not needed** for the classical runtime, the tests,
-  `run_report`, or the YOLO path. It is only required by the reserved
-  `-DLAB_BUILD_TOOLS=ON` tools, which are off by default.
 
-## Configure and build (classical runtime + tests + run_report)
+## Build and test the classical controller
+
+Set `WEBOTS_HOME` to the installation directory and add its compiler directory to `PATH` before building or testing.
 
 ```powershell
+if (-not $env:WEBOTS_HOME) { $env:WEBOTS_HOME = 'C:\Program Files\Webots' }
+$webotsBin = Join-Path $env:WEBOTS_HOME 'msys64\ucrt64\bin'
+$env:PATH = "$webotsBin;$PWD\.venv\Scripts;$env:PATH"
 .venv\Scripts\cmake.exe -S cpp -B cpp/build -G Ninja `
   -DCMAKE_MAKE_PROGRAM="$PWD\.venv\Scripts\ninja.exe" `
-  -DCMAKE_CXX_COMPILER="C:/Program Files/Webots/msys64/ucrt64/bin/g++.exe" `
-  -DCMAKE_C_COMPILER="C:/Program Files/Webots/msys64/ucrt64/bin/gcc.exe" `
-  -DWEBOTS_HOME="C:/Program Files/Webots" `
+  -DCMAKE_CXX_COMPILER="$webotsBin/g++.exe" `
+  -DCMAKE_C_COMPILER="$webotsBin/gcc.exe" `
+  -DWEBOTS_HOME="$env:WEBOTS_HOME" `
   -DCMAKE_BUILD_TYPE=Release -DLAB_BUILD_TESTS=ON -DLAB_BUILD_RUN_REPORT=ON
 .venv\Scripts\cmake.exe --build cpp/build
 ```
@@ -46,15 +50,24 @@ empty build type is unoptimised and roughly 4x slower in the perception loop.
 
 ## Enable YOLO inference
 
+Install the optional Python YOLO dependencies from the [README](../README.md#6-yolo-workflow).
+Export the bundled weights and copy the model to the C++ model directory.
+
+```powershell
+.venv/Scripts/python.exe -c "from ultralytics import YOLO; YOLO('controllers/line_follower/models/line_yolov8n_seg.pt').export(format='onnx', imgsz=320, opset=11, dynamic=True)"
+New-Item -ItemType Directory -Force cpp/models | Out-Null
+Copy-Item controllers/line_follower/models/line_yolov8n_seg.onnx cpp/models/
+```
+
 Add `-DLAB_BUILD_YOLO=ON` to the configure command above. This builds
-`src/yolo.cpp` + `src/yolo_perception.cpp` into the controller and adds the
-`yolo_parity` offline test. The build automatically defines
+`src/yolo.cpp` + `src/yolo_perception.cpp` into the controller and builds the
+`yolo_parity` offline test executable. The build automatically defines
 `LAB_HAS_ONNXRUNTIME`, `_stdcall=__stdcall` (ORT header portability) and links
-`onnxruntime.lib`. Then run with `--detector yolo`:
+`onnxruntime.lib`. Generate the C++ world as shown below, then choose `--detector yolo`.
 
 ```powershell
 $env:LINE_FOLLOWER_ARGS = "--max-steps 200 --detector yolo --tag cppyolo"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch --stdout --stderr worlds\test_track_cpp.wbt
+& (Join-Path $webotsBin 'webotsw.exe') --mode=fast --batch --stdout --stderr worlds\test_track_cpp.wbt
 ```
 
 `--model` accepts a `.pt` path (the sibling `.onnx` is used) or an `.onnx`
@@ -73,8 +86,7 @@ Then open `worlds/test_track_cpp.wbt`. The generated world is gitignored.
 
 ```powershell
 $env:LINE_FOLLOWER_ARGS = "--max-steps 200 --tag cppcheck"
-$env:PATH = "$PWD\.venv\Scripts;C:\Program Files\Webots\msys64\ucrt64\bin;$env:PATH"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch --stdout --stderr worlds\test_track_cpp.wbt
+& (Join-Path $webotsBin 'webotsw.exe') --mode=fast --batch --stdout --stderr worlds\test_track_cpp.wbt
 ```
 
 ## Tests and tools
@@ -86,9 +98,7 @@ cpp\build\run_report.exe logs\<run-dir>
 
 `run_report` regenerates `report.md`/`report.json` from a run directory with
 the same metric keys as the Python implementation (timing/RSS fields excluded
-from parity by design). `LAB_BUILD_TOOLS=ON` additionally builds the reserved
-`build_world`, `verify_perception` and `demo_line_detection` targets and
-requires OpenCV; see the comparison report for their status.
+from parity by design). Use the Python tools for world generation, offline verification, and the detection demo.
 
 Camera enhancement (CLAHE + unsharp) is on by default in both controllers and
 feeds perception and the viewer. Tune or disable it through `.env`:
@@ -98,5 +108,6 @@ feeds perception and the viewer. Tune or disable it through `.env`:
 `VIEW_SHOW_ENHANCED`. Detection numbers, camera status, program identity and
 timing stats are drawn on the Webots HUD in both languages.
 
-If Webots C++ ABI symbols fail, configure with `-DLAB_WEBOTS_API=C`; the
-algorithm layer is isolated behind `webots_iface.hpp`.
+If linking fails on Webots C++ symbols, confirm that `WEBOTS_HOME` and the
+MinGW compiler point to the same Webots installation. If you changed compilers,
+configure in a fresh build directory so CMake does not reuse the previous compiler.

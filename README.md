@@ -2,6 +2,8 @@
 
 [Persian README](README_FA.md) · [Detailed Persian guide](docs/GUIDE_FA.md)
 
+[C++ build](docs/CPP_BUILD.md) · [Python and C++ comparison](docs/CPP_VS_PYTHON.md) · [Persian technical deep dive](docs/DEEP_DIVE_FA.md)
+
 A Webots R2027a controller that follows a 45 mm black centreline with one
 forward camera and pure pursuit. Every frame is logged so a run can be audited
 with measured speed, memory, detection and tracking numbers.
@@ -23,26 +25,15 @@ then the Supervisor resets the car). The final YOLO run reached **2 passes,
 
 ## 1. Setup
 
-- Webots R2027a.
-- Python 3.11 virtual environment in `.venv` (local only, not tracked by Git).
-- Dependencies from `requirements.txt`.
-
-Use the venv interpreter for every Python command; the `python` on PATH is a
-different install without numpy.
+Install Webots R2027a and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run these commands in PowerShell from the repository root.
 
 ```powershell
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-# or: .venv\Scripts\python.exe -m pip install -r requirements.txt
+uv venv --python 3.11 .venv
+uv pip install --python .venv/Scripts/python.exe numpy opencv-python psutil
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Copy the configuration template once:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Real environment variables override values in `.env`. The loader is `config.py`
-and uses the standard library only.
+These packages cover the classical controller, viewer, and offline checks. The pinned `requirements.txt` records the original CUDA environment. Shell environment variables override `.env`.
 
 ## 2. Verify detection in ten seconds
 
@@ -67,26 +58,28 @@ The feeds are synthetic; Webots is not launched.
 
 ### Webots GUI
 
+Launch Webots from the same PowerShell session so the controller inherits the virtual environment path. Set `WEBOTS_HOME` to your installation directory if it differs from the default.
+
 ```powershell
-.venv\Scripts\python.exe tools\build_world.py
+if (-not $env:WEBOTS_HOME) { $env:WEBOTS_HOME = 'C:\Program Files\Webots' }
+$webots = Join-Path $env:WEBOTS_HOME 'msys64\ucrt64\bin\webotsw.exe'
+$env:PATH = "$PWD\.venv\Scripts;$(Split-Path $webots);$env:PATH"
+& $webots --mode=realtime worlds\test_track.wbt
 ```
 
-Open `worlds/test_track.wbt` in Webots and press Play. Logs are written to
-`logs/<timestamp>_test_track.path/` with `frames.jsonl`, `summary.md`,
-`run.json`, `report.md` and `report.json`.
+Press **Play** in Webots. Find the run directory in `logs/latest.txt`. It contains `frames.jsonl`, `run.json`, and the Markdown and JSON reports. Set `PATH_LOG_ROOT` to store runs elsewhere.
 
-**Do not save the world while the simulation is running.** Webots writes the
-robot's current pose, joint positions and velocities into `test_track.wbt`; the
-next run then starts mid-track with a rotated camera view. Use **File → Reload
-World** or close Webots without saving. If the file was saved accidentally,
-restore it with `git restore worlds/test_track.wbt`.
+If you launch from the Start menu, set the Webots Python command in Preferences to the full path of `.venv/Scripts/python.exe`.
+
+The tracked world is ready to run. Use `.venv/Scripts/python.exe tools/build_world.py` after changing track or camera settings. Use **File → Reload World** to start over. Saving during a run persists the current robot pose.
 
 ### Headless run
 
+Run the PowerShell setup in the GUI section first to define `$webots` and set `PATH`.
+
 ```powershell
-$env:LINE_FOLLOWER_ARGS = "--max-steps 6000 --detector yolo --tag demo"
-$env:PATH = "$PWD\.venv\Scripts;C:\Program Files\Webots\msys64\ucrt64\bin;$env:PATH"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
+$env:LINE_FOLLOWER_ARGS = "--max-steps 200 --detector classical --tag demo"
+& $webots --mode=fast --batch --stdout --stderr worlds\test_track.wbt
 ```
 
 Webots sometimes stays alive after the controller finishes in `--batch` mode.
@@ -206,6 +199,13 @@ Regenerate the world after changing any camera constant.
 
 ## 6. YOLO workflow
 
+Install the optional inference dependencies to use the bundled model. Training with `--device 0` requires a CUDA-capable GPU and a compatible PyTorch build.
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe ultralytics
+.venv/Scripts/python.exe tools/demo_line_detection.py --detector yolo --no-window
+```
+
 The shipped model is `yolov8n-seg`, trained for 30 epochs at image size 320;
 `params.TRAIN` defaults to 60/640, so pass the flags explicitly to reproduce it.
 
@@ -221,18 +221,18 @@ valid-frame fraction; it does **not** threshold IoU.
 
 ```powershell
 $env:LINE_FOLLOWER_ARGS = "--capture-poses logs/probe/poses --detector yolo"
-& "C:\Program Files\Webots\msys64\ucrt64\bin\webotsw.exe" --mode=fast --batch worlds\test_track.wbt
+& $webots --mode=fast --batch --stdout --stderr worlds\test_track.wbt
 .venv\Scripts\python.exe tools\check_live_frames.py logs\probe\poses
 ```
 
-## 7. Verification and current results
+## 7. Verification and recorded results
 
 ```powershell
 .venv\Scripts\python.exe tools\verify_perception.py
 .venv\Scripts\python.exe tools\verify_perception.py --detector yolo
 ```
 
-Both offline suites pass all five cases.
+Each offline suite checks five cases. The results below are from earlier runs.
 
 | Check | Result |
 | --- | --- |
@@ -247,11 +247,29 @@ see the Persian guide for the full history.
 
 ## 8. Reports and logs
 
-`report.md` and `report.json` are written at the end of every run. They contain
-measured speed from Supervisor pose deltas, commanded speed, control and vision
-rates, process RSS and GPU peak memory, YOLO latency and detection rate, fit
-residual/coverage, cross-track error and per-segment breakdowns. Missing metrics
-are labelled `not recorded`. Backfill older runs with:
+When a run ends, Python and C++ both write `report.md` and `report.json` next
+to `run.json` and `frames.jsonl`. Read `logs/latest.txt` under the configured
+log root to find the newest run. Use `--max-steps N` to let a batch run reach
+report generation before closing Webots.
+
+The HUD, console and reports identify the controller language, detector and
+image processing. Classical detection uses EM on the bird’s-eye grid. Python
+can use OpenCV for Unsharp and the optional viewer. YOLO uses Ultralytics/PyTorch
+in Python and ONNX Runtime in C++. Both detectors feed the same path fitting
+and steering stages.
+
+To compare two completed runs, replace the example paths with their actual
+directories. Use the same course, detector, model settings and step limit
+when comparing Python with C++.
+
+```powershell
+.venv\Scripts\python.exe tools\run_report.py --compare logs\PY_RUN logs\CPP_RUN
+```
+
+The table includes vision and enhancement latency, YOLO inference and detection,
+fit confidence, measured speed, RMS tracking error and memory. Older runs can be
+refreshed with the command below. Metrics or controller identity absent from
+the original logs will appear as unavailable.
 
 ```powershell
 .venv\Scripts\python.exe tools\run_report.py --all

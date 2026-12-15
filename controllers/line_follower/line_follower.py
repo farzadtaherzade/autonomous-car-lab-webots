@@ -115,7 +115,7 @@ def source_hash() -> str:
     digest = hashlib.sha256()
     for name in ("line_follower.py", "perception.py", "control.py", "track.py",
                  "params.py", "logger.py", "report.py", "calibration.py",
-                 "yolo_perception.py", "viewer.py", "hud.py"):
+                 "yolo_perception.py", "viewer.py", "hud.py", "camera_enhance.py"):
         path = HERE / name
         if path.is_file():
             digest.update(path.read_bytes())
@@ -229,8 +229,8 @@ def hud_lines(program: dict, camera_meta: dict, fit: dict | None,
         "Autonomous Car Vision Lab",
         f"project: {program['project']}",
         f"world: {program['world']}",
-        f"controller: line_follower · detector: {program['detector']}",
-        f"source: {program['source']}",
+        f"Python · {program['algorithm']} · {program['detector_runtime']}",
+        f"image: {program['image_processing']}",
         f"camera: mount {mount[0]:+.3f} {mount[1]:+.3f} {mount[2]:+.3f} · "
         f"p/r/y {camera_meta.get('pitch_deg', 0):.1f}/"
         f"{camera_meta.get('roll_deg', 0):.1f}/{camera_meta.get('yaw_deg', 0):.1f}°",
@@ -427,6 +427,13 @@ def main(argv):
                 process.memory_info().rss / 1e6, 2)
 
     source = source_hash()
+    algorithm = "YOLO segmentation" if detector is not None else "Classical EM"
+    detector_runtime = "Ultralytics/PyTorch" if detector is not None else "NumPy"
+    image_processing = "disabled"
+    if P.ENHANCE["enabled"]:
+        image_processing = "NumPy CLAHE"
+        if all(P.ENHANCE[key] > 0 for key in ("unsharp_amount", "unsharp_sigma", "unsharp_radius")):
+            image_processing += " + OpenCV Unsharp"
     try:
         world_path = robot.getWorldPath()
     except Exception:
@@ -438,6 +445,9 @@ def main(argv):
         "world_path": world_path,
         "controller": "line_follower",
         "detector": args.detector,
+        "algorithm": algorithm,
+        "detector_runtime": detector_runtime,
+        "image_processing": image_processing,
         "source": source,
         "guard": guard,
         "status": "START POSE RESET" if guard["action"] == "reset" else "driving",
@@ -455,7 +465,8 @@ def main(argv):
     print("=" * 72)
     print(f"[program] project    : {PROJECT}")
     print(f"[program] world      : {world_path}")
-    print(f"[program] controller : line_follower · detector {args.detector}")
+    print(f"[program] controller : Python · {algorithm} · {detector_runtime}")
+    print(f"[program] image      : {image_processing}")
     print(f"[program] source     : {source}")
     print(f"[program] camera     : mount {camera_meta['mount']} · "
           f"pitch {camera_meta['pitch_deg']:.1f}° · roll {camera_meta['roll_deg']:.1f}° · "
@@ -474,13 +485,17 @@ def main(argv):
         tracemalloc.start()
 
     log = logger_lib.RunLogger(
-        root=PROJECT / P.LOGGING["root"],
+        root=P.PATHS["log_root"],
         params={"camera": P.CAMERA, "vehicle": P.VEHICLE, "birdseye": P.BIRDSEYE,
                 "segmentation": P.SEGMENTATION, "fit": P.FIT, "control": P.CONTROL,
                 "yolo": P.YOLO, "report": P.REPORT,
                 "enhance": P.ENHANCE},
         meta={
             "controller": "line_follower",
+            "implementation": "Python",
+            "algorithm": algorithm,
+            "detector_runtime": detector_runtime,
+            "image_processing": image_processing,
             "world": world_path,
             "world_name": world_name,
             "source_hash": source,
@@ -730,6 +745,8 @@ def main(argv):
             log.meta["tracemalloc_peak_mb"] = round(
                 tracemalloc.get_traced_memory()[1] / 1e6, 2)
             tracemalloc.stop()
+        wall_s = time.perf_counter() - started
+        log.meta.update(steps=log.steps, wall_time_s=round(wall_s, 2))
         (log.dir / "run.json").write_text(
             json.dumps(log.meta, indent=2, default=str), encoding="utf-8")
         summary, stats = log.close(extra={
@@ -737,7 +754,7 @@ def main(argv):
             "passes": passes,
             "arena excursions": excursions,
             "calibration issues": calibration_issues or "none",
-            "wall clock": f"{time.perf_counter() - started:.1f} s",
+            "wall clock": f"{wall_s:.1f} s",
         })
         print("[line_follower] " + json.dumps(stats, indent=2))
         print(f"[line_follower] summary: {summary}")

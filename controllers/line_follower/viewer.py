@@ -149,7 +149,7 @@ class LiveViewer:
             left = cv2.addWeighted(box, 0.68, left, 0.32, 0.0)
             status = str(program.get("status", "driving"))
             lines = [
-                f"program: {program.get('project', '?')} · {program.get('controller', '?')}",
+                f"Python / OpenCV viewer · {program.get('algorithm', '?')}",
                 f"world: {program.get('world', '?')} · detector {program.get('detector', '?')}",
                 f"source: {program.get('source', '?')} · step {program.get('step', 0)}",
                 f"start guard: {program.get('guard', {}).get('action', '?')}",

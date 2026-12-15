@@ -11,7 +11,7 @@
 ## فهرست مطالب
 
 1. [هدف پروژه و سوالی که باید پاسخ دهید](#۱-هدف-پروژه-و-سوالی-که-باید-پاسخ-دهید)
-2. [نقشهٔ کلی: معماری در یک نگاه](#۲-نقشهٔ-کلی-معماری-در-یک-نگاه)
+2. [نقشهٔ کلی معماری](#architecture)
 3. [واژهنامه: اصطلاحاتی که باید اول بدانید](#۳-واژهنامه-اصطلاحاتی-که-باید-اول-بدانید)
 4. [گام ۰ تا ۴: سفر یک فریم از دوربین تا چرخ](#۴-گام-۰-تا-۴-سفر-یک-فریم-از-دوربین-تا-چرخ)
 5. [گام ۵: تشخیص خط با یولو (YOLO)](#۵-گام-۵-تشخیص-خط-با-یولو-yolo)
@@ -23,7 +23,7 @@
 11. [بخش بحث: پرسشهای محتمل و پاسخ آنها](#۱۱-بخش-بحث-پرسشهای-محتمل-و-پاسخ-آنها)
 12. [اعدادی که باید بدانید](#۱۲-اعدادی-که-باید-بدانید)
 13. [چگونه کد را بخوانیم و دوباره اجرا کنیم](#۱۳-چگونه-کد-را-بخوانیم-و-دوباره-اجرا-کنیم)
-14. [فهرست منابع برای مطالعهٔ بیشتر](#۱۴-فهرست-منابع-برای-مطالعهٔ-بیشتر)
+14. [فهرست منابع برای مطالعهٔ بیشتر](#references)
 15. [ضمیمه: فهرست فایلها و قراردادها](#۱۵-ضمیمه-فهرست-فایلها-و-قراردادها)
 
 ---
@@ -42,7 +42,9 @@
 
 ---
 
-## ۲. نقشهٔ کلی: معماری در یک نگاه
+<a name="architecture"></a>
+
+## ۲. معماری در یک نگاه
 
 ```mermaid
 flowchart TD
@@ -360,7 +362,7 @@ confidence = coverage × exp(-(residual/0.02)²) × det_conf
 | `logger.py`/`report.py` | `RunLogger`/`collectReport` | همان کلیدها |
 | `yolo_perception.py` | `lab::Yolo` + `perceiveYolo` | ONNX Runtime + post-processing دستی |
 
-`webots_iface.hpp` API وباتس را انتزاع میکند؛ با `-DLAB_WEBOTS_API=C` میشود به C API برگشت اگر ABI گیجکننده شد.
+کنترلر از طریق `webots_iface.hpp` به رابط C++ وباتس وصل می‌شود. در صورت خطای لینک، مسیر `WEBOTS_HOME` و کامپایلر MinGW را بررسی کنید تا هر دو به یک نصب وباتس اشاره کنند.
 
 ### ۷٫۳ چرا OpenCV DNN کنار گذاشته شد؟
 
@@ -527,15 +529,14 @@ letterbox → بهترین کلاس در هر anchor → فیلتر conf → ف�
 
 ## ۱۳. چگونه کد را بخوانیم و دوباره اجرا کنیم
 
+برای ساخت محیط مجازی و انتخاب مفسر Webots، [نصب در README فارسی](../README_FA.md#۱-پیشنیازها) را انجام دهید. مراحل راه‌اندازی ONNX Runtime در [راهنمای ساخت C++](CPP_BUILD.md) آمده‌اند.
+
 **ترتیب مطالعهٔ ۳۰ دقیقهای:**
 `params.py` → `build_world.py` (فقط `build_centreline`) → `line_follower.py:main` → `camera_enhance.py:enhance` → `perception.py:Birdseye` → `line_posterior` → `fit_path` → `control.py:command` → `yolo_perception.py`.
 
 **دستورهای اصلی (از ریشهٔ پروژه):**
 
 ```bash
-# محیط
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-
 # آزمونهای آفلاین
 .venv/Scripts/python.exe tools/verify_perception.py
 .venv/Scripts/python.exe tools/demo_line_detection.py --no-window
@@ -565,6 +566,8 @@ cpp\build\test_perception.exe cpp\tests\fixtures
 ```
 
 ---
+
+<a name="references"></a>
 
 ## ۱۴. فهرست منابع برای مطالعهٔ بیشتر
 

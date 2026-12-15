@@ -113,7 +113,6 @@ REPORT = {
 
 # --- logging ---------------------------------------------------------------
 LOGGING = {
-    "root": config.get_path("PATH_LOG_ROOT", "logs").name,
     "flush_every": config.get_int("LOG_FLUSH_EVERY", 25),
     "debug_frame_every": config.get_int("LOG_DEBUG_FRAME_EVERY", 40),
 }
@@ -173,7 +172,8 @@ PATHS = {
     "weights": config.get_path("PATH_WEIGHTS",
                                "controllers/line_follower/models/line_yolov8n_seg.pt"),
     "log_root": config.get_path("PATH_LOG_ROOT", "logs"),
-    "latest_txt": config.get_path("PATH_LATEST_TXT", "logs/latest.txt"),
+    "latest_txt": config.get_path(
+        "PATH_LATEST_TXT", config.get_path("PATH_LOG_ROOT", "logs") / "latest.txt"),
     "probe_out": config.get_path("PATH_PROBE_OUT", "logs/probe"),
     "webots_exe": config.get_path("PATH_WEBOTS_EXE",
                                   "C:/Program Files/Webots/msys64/ucrt64/bin/webots.exe"),

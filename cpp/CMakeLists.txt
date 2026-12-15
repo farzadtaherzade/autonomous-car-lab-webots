@@ -6,16 +6,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(LAB_BUILD_TESTS "Build C++ parity tests" OFF)
-option(LAB_BUILD_TOOLS "Build C++ versions of the core tools" OFF)
 option(LAB_BUILD_RUN_REPORT "Build the stdlib-only run_report tool" OFF)
-option(LAB_BUILD_YOLO "Build the ONNX/OpenCV DNN YOLO path" OFF)
+option(LAB_BUILD_YOLO "Build the ONNX Runtime YOLO path" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(WebotsController)
 include(FetchContent)
 
 # Prefer vcpkg packages when a toolchain is supplied; otherwise fetch the two
-# small header-only dependencies. OpenCV is only needed for YOLO/tools.
+# small header-only dependencies.
 find_package(Eigen3 CONFIG QUIET)
 find_package(nlohmann_json CONFIG QUIET)
 
@@ -40,12 +39,6 @@ if(NOT nlohmann_json_FOUND)
     GIT_TAG v3.12.0
     GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(json)
-endif()
-
-if(LAB_BUILD_TOOLS)
-  find_package(OpenCV CONFIG REQUIRED COMPONENTS core imgproc imgcodecs highgui dnn)
-  set(LAB_OPENCV_INCLUDE_DIRS ${OpenCV_INCLUDE_DIRS})
-  set(LAB_OPENCV_LIBS ${OpenCV_LIBS})
 endif()
 
 if(LAB_BUILD_YOLO)
@@ -163,14 +156,4 @@ if(LAB_BUILD_RUN_REPORT)
     ${LAB_EIGEN_INCLUDE})
   target_link_libraries(run_report PRIVATE
     ${LAB_EIGEN_TARGET} nlohmann_json::nlohmann_json)
-endif()
-
-if(LAB_BUILD_TOOLS)
-  foreach(tool build_world verify_perception demo_line_detection run_report)
-    add_executable(${tool} app/tools/${tool}.cpp ${LAB_CORE_SOURCES})
-    target_include_directories(${tool} PRIVATE
-      ${CMAKE_CURRENT_SOURCE_DIR}/include ${WEBOTS_INCLUDE_DIRS} ${LAB_OPENCV_INCLUDE_DIRS})
-    target_link_libraries(${tool} PRIVATE
-      webots_controller ${LAB_EIGEN_TARGET} nlohmann_json::nlohmann_json ${LAB_OPENCV_LIBS})
-  endforeach()
 endif()
