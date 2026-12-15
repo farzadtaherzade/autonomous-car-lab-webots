@@ -8,9 +8,15 @@ A Webots R2027a controller that follows a 45 mm black centreline with one
 forward camera and pure pursuit. Every frame is logged so a run can be audited
 with measured speed, memory, detection and tracking numbers.
 
-**Current status:** the map is an open 15.36 m course (one traversal = one pass,
+**Original test track:** the map is an open 15.36 m course (one traversal = one pass,
 then the Supervisor resets the car). The final YOLO run reached **2 passes,
 0 excursions, 100% detection and 38.6 mm RMS cross-track error**.
+
+## Live circuit dashboard on Linux
+
+After [setting up the controllers](docs/CONTROLLER_MONITORING.md), run `tools/car-lab dashboard` from the repository root. Choose **Start practice** to run Python and C++ side by side. Change the speed cap or look-ahead limit while driving and compare measured speed, tracking error and CPU usage before and after each change.
+
+Choose **Run benchmark** for two sequential three-lap runs with fixed settings. The [dashboard guide](docs/CIRCUIT_DASHBOARD.md) covers controls, scoring, recorded results and CSV export.
 
 ## Start here
 

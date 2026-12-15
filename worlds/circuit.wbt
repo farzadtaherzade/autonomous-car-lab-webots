@@ -1,0 +1,6952 @@
+#VRML_SIM R2027a utf8
+
+WorldInfo {
+  basicTimeStep 16
+  coordinateSystem "NUE"
+  contactProperties [
+    ContactProperties { material1 "road" material2 "wheel"
+      coulombFriction [ 1.5 ]
+    }
+    ContactProperties { material1 "road" material2 "body"
+      coulombFriction [ 0.05 ]
+    }
+    ContactProperties { material1 "road" material2 "obstacle"
+      coulombFriction [ 0.8 ]
+    }
+  ]
+}
+Viewpoint {
+  fieldOfView 0.9
+  orientation -0.7448335953296001 0.6412159602084481 0.1845670816866848 2.543073928436144
+  position 2.66 33.21 35.06
+}
+Background {
+  skyColor [ 0.22 0.26 0.33 ]
+}
+DirectionalLight {
+  direction -0.3 -1 -0.4
+  intensity 1.4
+  ambientIntensity 0.55
+  castShadows FALSE
+}
+Solid {
+  translation 0 -0.025 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.94 0.94 0.94
+        roughness 1
+      }
+      geometry Box {
+        size 15 0.05 9
+      }
+    }
+  ]
+  contactMaterial "road"
+  boundingObject Box {
+    size 15 0.05 9
+  }
+  locked TRUE
+}
+Solid {
+  translation -3.933333 0.0007 -1.599889
+  rotation 0 1 0 -0.001666
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178334 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_0"
+  locked TRUE
+}
+Solid {
+  translation -3.8 0.0007 -1.599022
+  rotation 0 1 0 -0.011333
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_1"
+  locked TRUE
+}
+Solid {
+  translation -3.666667 0.0007 -1.596328
+  rotation 0 1 0 -0.029066
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17839 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_2"
+  locked TRUE
+}
+Solid {
+  translation -3.533333 0.0007 -1.590931
+  rotation 0 1 0 -0.051843
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178513 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_3"
+  locked TRUE
+}
+Solid {
+  translation -3.4 0.0007 -1.582423
+  rotation 0 1 0 -0.07558
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178715 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_4"
+  locked TRUE
+}
+Solid {
+  translation -3.266667 0.0007 -1.570978
+  rotation 0 1 0 -0.095662
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178946 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_5"
+  locked TRUE
+}
+Solid {
+  translation -3.133333 0.0007 -1.557384
+  rotation 0 1 0 -0.107534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179108 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_6"
+  locked TRUE
+}
+Solid {
+  translation -3 0.0007 -1.543011
+  rotation 0 1 0 -0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_7"
+  locked TRUE
+}
+Solid {
+  translation -2.866667 0.0007 -1.529693
+  rotation 0 1 0 -0.091853
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178898 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_8"
+  locked TRUE
+}
+Solid {
+  translation -2.733333 0.0007 -1.519557
+  rotation 0 1 0 -0.059852
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178573 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_9"
+  locked TRUE
+}
+Solid {
+  translation -2.6 0.0007 -1.514795
+  rotation 0 1 0 -0.011506
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_10"
+  locked TRUE
+}
+Solid {
+  translation -2.466667 0.0007 -1.517415
+  rotation 0 1 0 0.05075
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178505 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_11"
+  locked TRUE
+}
+Solid {
+  translation -2.333333 0.0007 -1.528989
+  rotation 0 1 0 0.122206
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179335 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_12"
+  locked TRUE
+}
+Solid {
+  translation -2.2 0.0007 -1.550436
+  rotation 0 1 0 0.196327
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.180945 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_13"
+  locked TRUE
+}
+Solid {
+  translation -2.066667 0.0007 -1.581848
+  rotation 0 1 0 0.265842
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183188 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_14"
+  locked TRUE
+}
+Solid {
+  translation -1.933333 0.0007 -1.62239
+  rotation 0 1 0 0.324018
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185652 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_15"
+  locked TRUE
+}
+Solid {
+  translation -1.8 0.0007 -1.670292
+  rotation 0 1 0 0.365482
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187763 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_16"
+  locked TRUE
+}
+Solid {
+  translation -1.666667 0.0007 -1.72292
+  rotation 0 1 0 0.386311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188941 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_17"
+  locked TRUE
+}
+Solid {
+  translation -1.533333 0.0007 -1.776946
+  rotation 0 1 0 0.383634
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188785 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_18"
+  locked TRUE
+}
+Solid {
+  translation -1.4 0.0007 -1.828584
+  rotation 0 1 0 0.3552
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187211 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_19"
+  locked TRUE
+}
+Solid {
+  translation -1.266667 0.0007 -1.873888
+  rotation 0 1 0 0.299364
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.184539 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_20"
+  locked TRUE
+}
+Solid {
+  translation -1.133333 0.0007 -1.909081
+  rotation 0 1 0 0.215833
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.1815 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_21"
+  locked TRUE
+}
+Solid {
+  translation -1 0.0007 -1.930874
+  rotation 0 1 0 0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_22"
+  locked TRUE
+}
+Solid {
+  translation -0.866667 0.0007 -1.936772
+  rotation 0 1 0 -0.019183
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178358 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_23"
+  locked TRUE
+}
+Solid {
+  translation -0.733333 0.0007 -1.925309
+  rotation 0 1 0 -0.151589
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17988 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_24"
+  locked TRUE
+}
+Solid {
+  translation -0.6 0.0007 -1.896212
+  rotation 0 1 0 -0.276438
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183595 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_25"
+  locked TRUE
+}
+Solid {
+  translation -0.466667 0.0007 -1.850462
+  rotation 0 1 0 -0.382692
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.18873 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_26"
+  locked TRUE
+}
+Solid {
+  translation -0.333333 0.0007 -1.79026
+  rotation 0 1 0 -0.464042
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.194101 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_27"
+  locked TRUE
+}
+Solid {
+  translation -0.2 0.0007 -1.718879
+  rotation 0 1 0 -0.518242
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.198488 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_28"
+  locked TRUE
+}
+Solid {
+  translation -0.066667 0.0007 -1.640432
+  rotation 0 1 0 -0.545168
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.200938 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_29"
+  locked TRUE
+}
+Solid {
+  translation 0.066667 0.0007 -1.559568
+  rotation 0 1 0 -0.545168
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.200938 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_30"
+  locked TRUE
+}
+Solid {
+  translation 0.2 0.0007 -1.481121
+  rotation 0 1 0 -0.518242
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.198488 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_31"
+  locked TRUE
+}
+Solid {
+  translation 0.333333 0.0007 -1.40974
+  rotation 0 1 0 -0.464042
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.194101 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_32"
+  locked TRUE
+}
+Solid {
+  translation 0.466667 0.0007 -1.349538
+  rotation 0 1 0 -0.382692
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.18873 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_33"
+  locked TRUE
+}
+Solid {
+  translation 0.6 0.0007 -1.303788
+  rotation 0 1 0 -0.276438
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183595 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_34"
+  locked TRUE
+}
+Solid {
+  translation 0.733333 0.0007 -1.274691
+  rotation 0 1 0 -0.151589
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17988 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_35"
+  locked TRUE
+}
+Solid {
+  translation 0.866667 0.0007 -1.263228
+  rotation 0 1 0 -0.019183
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178358 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_36"
+  locked TRUE
+}
+Solid {
+  translation 1 0.0007 -1.269126
+  rotation 0 1 0 0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_37"
+  locked TRUE
+}
+Solid {
+  translation 1.133333 0.0007 -1.290919
+  rotation 0 1 0 0.215833
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.1815 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_38"
+  locked TRUE
+}
+Solid {
+  translation 1.266667 0.0007 -1.326112
+  rotation 0 1 0 0.299364
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.184539 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_39"
+  locked TRUE
+}
+Solid {
+  translation 1.4 0.0007 -1.371416
+  rotation 0 1 0 0.3552
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187211 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_40"
+  locked TRUE
+}
+Solid {
+  translation 1.533333 0.0007 -1.423054
+  rotation 0 1 0 0.383634
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188785 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_41"
+  locked TRUE
+}
+Solid {
+  translation 1.666667 0.0007 -1.47708
+  rotation 0 1 0 0.386311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188941 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_42"
+  locked TRUE
+}
+Solid {
+  translation 1.8 0.0007 -1.529708
+  rotation 0 1 0 0.365482
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187763 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_43"
+  locked TRUE
+}
+Solid {
+  translation 1.933333 0.0007 -1.57761
+  rotation 0 1 0 0.324018
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185652 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_44"
+  locked TRUE
+}
+Solid {
+  translation 2.066667 0.0007 -1.618152
+  rotation 0 1 0 0.265842
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183188 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_45"
+  locked TRUE
+}
+Solid {
+  translation 2.2 0.0007 -1.649564
+  rotation 0 1 0 0.196327
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.180945 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_46"
+  locked TRUE
+}
+Solid {
+  translation 2.333333 0.0007 -1.671011
+  rotation 0 1 0 0.122206
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179335 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_47"
+  locked TRUE
+}
+Solid {
+  translation 2.466667 0.0007 -1.682585
+  rotation 0 1 0 0.05075
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178505 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_48"
+  locked TRUE
+}
+Solid {
+  translation 2.6 0.0007 -1.685205
+  rotation 0 1 0 -0.011506
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_49"
+  locked TRUE
+}
+Solid {
+  translation 2.733333 0.0007 -1.680443
+  rotation 0 1 0 -0.059852
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178573 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_50"
+  locked TRUE
+}
+Solid {
+  translation 2.866667 0.0007 -1.670307
+  rotation 0 1 0 -0.091853
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178898 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_51"
+  locked TRUE
+}
+Solid {
+  translation 3 0.0007 -1.656989
+  rotation 0 1 0 -0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_52"
+  locked TRUE
+}
+Solid {
+  translation 3.133333 0.0007 -1.642616
+  rotation 0 1 0 -0.107534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179108 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_53"
+  locked TRUE
+}
+Solid {
+  translation 3.266667 0.0007 -1.629022
+  rotation 0 1 0 -0.095662
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178946 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_54"
+  locked TRUE
+}
+Solid {
+  translation 3.4 0.0007 -1.617577
+  rotation 0 1 0 -0.07558
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178715 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_55"
+  locked TRUE
+}
+Solid {
+  translation 3.533333 0.0007 -1.609069
+  rotation 0 1 0 -0.051843
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178513 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_56"
+  locked TRUE
+}
+Solid {
+  translation 3.666667 0.0007 -1.603672
+  rotation 0 1 0 -0.029066
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17839 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_57"
+  locked TRUE
+}
+Solid {
+  translation 3.8 0.0007 -1.600978
+  rotation 0 1 0 -0.011333
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_58"
+  locked TRUE
+}
+Solid {
+  translation 3.933333 0.0007 -1.600111
+  rotation 0 1 0 -0.001666
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178334 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_59"
+  locked TRUE
+}
+Solid {
+  translation 4.078414 0.0007 -1.596148
+  rotation 0 1 0 -0.049087
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_60"
+  locked TRUE
+}
+Solid {
+  translation 4.234486 0.0007 -1.580776
+  rotation 0 1 0 -0.147262
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_61"
+  locked TRUE
+}
+Solid {
+  translation 4.3883 0.0007 -1.55018
+  rotation 0 1 0 -0.245437
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_62"
+  locked TRUE
+}
+Solid {
+  translation 4.538374 0.0007 -1.504656
+  rotation 0 1 0 -0.343612
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_63"
+  locked TRUE
+}
+Solid {
+  translation 4.683264 0.0007 -1.444641
+  rotation 0 1 0 -0.441786
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_64"
+  locked TRUE
+}
+Solid {
+  translation 4.821574 0.0007 -1.370713
+  rotation 0 1 0 -0.539961
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_65"
+  locked TRUE
+}
+Solid {
+  translation 4.951971 0.0007 -1.283584
+  rotation 0 1 0 -0.638136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_66"
+  locked TRUE
+}
+Solid {
+  translation 5.0732 0.0007 -1.184094
+  rotation 0 1 0 -0.736311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_67"
+  locked TRUE
+}
+Solid {
+  translation 5.184094 0.0007 -1.0732
+  rotation 0 1 0 -0.834486
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_68"
+  locked TRUE
+}
+Solid {
+  translation 5.283584 0.0007 -0.951971
+  rotation 0 1 0 -0.93266
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_69"
+  locked TRUE
+}
+Solid {
+  translation 5.370713 0.0007 -0.821574
+  rotation 0 1 0 -1.030835
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_70"
+  locked TRUE
+}
+Solid {
+  translation 5.444641 0.0007 -0.683264
+  rotation 0 1 0 -1.12901
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_71"
+  locked TRUE
+}
+Solid {
+  translation 5.504656 0.0007 -0.538374
+  rotation 0 1 0 -1.227185
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_72"
+  locked TRUE
+}
+Solid {
+  translation 5.55018 0.0007 -0.3883
+  rotation 0 1 0 -1.325359
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_73"
+  locked TRUE
+}
+Solid {
+  translation 5.580776 0.0007 -0.234486
+  rotation 0 1 0 -1.423534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_74"
+  locked TRUE
+}
+Solid {
+  translation 5.596148 0.0007 -0.078414
+  rotation 0 1 0 -1.521709
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_75"
+  locked TRUE
+}
+Solid {
+  translation 5.596148 0.0007 0.078414
+  rotation 0 1 0 -1.619884
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_76"
+  locked TRUE
+}
+Solid {
+  translation 5.580776 0.0007 0.234486
+  rotation 0 1 0 -1.718058
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_77"
+  locked TRUE
+}
+Solid {
+  translation 5.55018 0.0007 0.3883
+  rotation 0 1 0 -1.816233
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_78"
+  locked TRUE
+}
+Solid {
+  translation 5.504656 0.0007 0.538374
+  rotation 0 1 0 -1.914408
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_79"
+  locked TRUE
+}
+Solid {
+  translation 5.444641 0.0007 0.683264
+  rotation 0 1 0 -2.012583
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_80"
+  locked TRUE
+}
+Solid {
+  translation 5.370713 0.0007 0.821574
+  rotation 0 1 0 -2.110758
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_81"
+  locked TRUE
+}
+Solid {
+  translation 5.283584 0.0007 0.951971
+  rotation 0 1 0 -2.208932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_82"
+  locked TRUE
+}
+Solid {
+  translation 5.184094 0.0007 1.0732
+  rotation 0 1 0 -2.307107
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_83"
+  locked TRUE
+}
+Solid {
+  translation 5.0732 0.0007 1.184094
+  rotation 0 1 0 -2.405282
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_84"
+  locked TRUE
+}
+Solid {
+  translation 4.951971 0.0007 1.283584
+  rotation 0 1 0 -2.503457
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_85"
+  locked TRUE
+}
+Solid {
+  translation 4.821574 0.0007 1.370713
+  rotation 0 1 0 -2.601631
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_86"
+  locked TRUE
+}
+Solid {
+  translation 4.683264 0.0007 1.444641
+  rotation 0 1 0 -2.699806
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_87"
+  locked TRUE
+}
+Solid {
+  translation 4.538374 0.0007 1.504656
+  rotation 0 1 0 -2.797981
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_88"
+  locked TRUE
+}
+Solid {
+  translation 4.3883 0.0007 1.55018
+  rotation 0 1 0 -2.896156
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_89"
+  locked TRUE
+}
+Solid {
+  translation 4.234486 0.0007 1.580776
+  rotation 0 1 0 -2.99433
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_90"
+  locked TRUE
+}
+Solid {
+  translation 4.078414 0.0007 1.596148
+  rotation 0 1 0 -3.092505
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_91"
+  locked TRUE
+}
+Solid {
+  translation 3.933333 0.0007 1.599916
+  rotation 0 1 0 3.140339
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178333 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_92"
+  locked TRUE
+}
+Solid {
+  translation 3.8 0.0007 1.599258
+  rotation 0 1 0 3.13297
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178338 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_93"
+  locked TRUE
+}
+Solid {
+  translation 3.666667 0.0007 1.597175
+  rotation 0 1 0 3.118976
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178367 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_94"
+  locked TRUE
+}
+Solid {
+  translation 3.533333 0.0007 1.592879
+  rotation 0 1 0 3.099794
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17845 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_95"
+  locked TRUE
+}
+Solid {
+  translation 3.4 0.0007 1.585809
+  rotation 0 1 0 3.077451
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178608 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_96"
+  locked TRUE
+}
+Solid {
+  translation 3.266667 0.0007 1.575699
+  rotation 0 1 0 3.054395
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178842 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_97"
+  locked TRUE
+}
+Solid {
+  translation 3.133333 0.0007 1.562622
+  rotation 0 1 0 3.03328
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179119 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_98"
+  locked TRUE
+}
+Solid {
+  translation 3 0.0007 1.547005
+  rotation 0 1 0 3.01674
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179379 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_99"
+  locked TRUE
+}
+Solid {
+  translation 2.866667 0.0007 1.529623
+  rotation 0 1 0 3.007179
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179547 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_100"
+  locked TRUE
+}
+Solid {
+  translation 2.733333 0.0007 1.511554
+  rotation 0 1 0 3.00661
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179557 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_101"
+  locked TRUE
+}
+Solid {
+  translation 2.6 0.0007 1.494119
+  rotation 0 1 0 3.016533
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179383 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_102"
+  locked TRUE
+}
+Solid {
+  translation 2.466667 0.0007 1.478795
+  rotation 0 1 0 3.03783
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179054 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_103"
+  locked TRUE
+}
+Solid {
+  translation 2.333333 0.0007 1.467115
+  rotation 0 1 0 3.070646
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17867 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_104"
+  locked TRUE
+}
+Solid {
+  translation 2.2 0.0007 1.460555
+  rotation 0 1 0 3.114257
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178383 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_105"
+  locked TRUE
+}
+Solid {
+  translation 2.066667 0.0007 1.460423
+  rotation 0 1 0 -3.116231
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178376 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_106"
+  locked TRUE
+}
+Solid {
+  translation 1.933333 0.0007 1.467758
+  rotation 0 1 0 -3.057143
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17881 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_107"
+  locked TRUE
+}
+Solid {
+  translation 1.8 0.0007 1.483233
+  rotation 0 1 0 -2.995162
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179776 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_108"
+  locked TRUE
+}
+Solid {
+  translation 1.666667 0.0007 1.507093
+  rotation 0 1 0 -2.934205
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181253 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_109"
+  locked TRUE
+}
+Solid {
+  translation 1.533333 0.0007 1.539104
+  rotation 0 1 0 -2.878111
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183099 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_110"
+  locked TRUE
+}
+Solid {
+  translation 1.4 0.0007 1.578544
+  rotation 0 1 0 -2.830221
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185069 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_111"
+  locked TRUE
+}
+Solid {
+  translation 1.266667 0.0007 1.624217
+  rotation 0 1 0 -2.793152
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.186858 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_112"
+  locked TRUE
+}
+Solid {
+  translation 1.133333 0.0007 1.674507
+  rotation 0 1 0 -2.768799
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188167 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_113"
+  locked TRUE
+}
+Solid {
+  translation 1 0.0007 1.727448
+  rotation 0 1 0 -2.75847
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188755 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_114"
+  locked TRUE
+}
+Solid {
+  translation 0.866667 0.0007 1.780832
+  rotation 0 1 0 -2.763057
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188492 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_115"
+  locked TRUE
+}
+Solid {
+  translation 0.733333 0.0007 1.832322
+  rotation 0 1 0 -2.783136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187383 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_116"
+  locked TRUE
+}
+Solid {
+  translation 0.6 0.0007 1.879588
+  rotation 0 1 0 -2.818932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185588 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_117"
+  locked TRUE
+}
+Solid {
+  translation 0.466667 0.0007 1.920433
+  rotation 0 1 0 -2.87013
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183402 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_118"
+  locked TRUE
+}
+Solid {
+  translation 0.333333 0.0007 1.952924
+  rotation 0 1 0 -2.93553
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181215 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_119"
+  locked TRUE
+}
+Solid {
+  translation 0.2 0.0007 1.975501
+  rotation 0 1 0 -3.012682
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179449 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_120"
+  locked TRUE
+}
+Solid {
+  translation 0.066667 0.0007 1.987072
+  rotation 0 1 0 -3.097696
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178462 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_121"
+  locked TRUE
+}
+Solid {
+  translation -0.066667 0.0007 1.987072
+  rotation 0 1 0 3.097696
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178462 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_122"
+  locked TRUE
+}
+Solid {
+  translation -0.2 0.0007 1.975501
+  rotation 0 1 0 3.012682
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179449 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_123"
+  locked TRUE
+}
+Solid {
+  translation -0.333333 0.0007 1.952924
+  rotation 0 1 0 2.93553
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181215 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_124"
+  locked TRUE
+}
+Solid {
+  translation -0.466667 0.0007 1.920433
+  rotation 0 1 0 2.87013
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183402 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_125"
+  locked TRUE
+}
+Solid {
+  translation -0.6 0.0007 1.879588
+  rotation 0 1 0 2.818932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185588 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_126"
+  locked TRUE
+}
+Solid {
+  translation -0.733333 0.0007 1.832322
+  rotation 0 1 0 2.783136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187383 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_127"
+  locked TRUE
+}
+Solid {
+  translation -0.866667 0.0007 1.780832
+  rotation 0 1 0 2.763057
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188492 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_128"
+  locked TRUE
+}
+Solid {
+  translation -1 0.0007 1.727448
+  rotation 0 1 0 2.75847
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188755 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_129"
+  locked TRUE
+}
+Solid {
+  translation -1.133333 0.0007 1.674507
+  rotation 0 1 0 2.768799
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188167 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_130"
+  locked TRUE
+}
+Solid {
+  translation -1.266667 0.0007 1.624217
+  rotation 0 1 0 2.793152
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.186858 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_131"
+  locked TRUE
+}
+Solid {
+  translation -1.4 0.0007 1.578544
+  rotation 0 1 0 2.830221
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185069 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_132"
+  locked TRUE
+}
+Solid {
+  translation -1.533333 0.0007 1.539104
+  rotation 0 1 0 2.878111
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183099 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_133"
+  locked TRUE
+}
+Solid {
+  translation -1.666667 0.0007 1.507093
+  rotation 0 1 0 2.934205
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181253 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_134"
+  locked TRUE
+}
+Solid {
+  translation -1.8 0.0007 1.483233
+  rotation 0 1 0 2.995162
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179776 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_135"
+  locked TRUE
+}
+Solid {
+  translation -1.933333 0.0007 1.467758
+  rotation 0 1 0 3.057143
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17881 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_136"
+  locked TRUE
+}
+Solid {
+  translation -2.066667 0.0007 1.460423
+  rotation 0 1 0 3.116231
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178376 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_137"
+  locked TRUE
+}
+Solid {
+  translation -2.2 0.0007 1.460555
+  rotation 0 1 0 -3.114257
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178383 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_138"
+  locked TRUE
+}
+Solid {
+  translation -2.333333 0.0007 1.467115
+  rotation 0 1 0 -3.070646
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17867 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_139"
+  locked TRUE
+}
+Solid {
+  translation -2.466667 0.0007 1.478795
+  rotation 0 1 0 -3.03783
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179054 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_140"
+  locked TRUE
+}
+Solid {
+  translation -2.6 0.0007 1.494119
+  rotation 0 1 0 -3.016533
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179383 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_141"
+  locked TRUE
+}
+Solid {
+  translation -2.733333 0.0007 1.511554
+  rotation 0 1 0 -3.00661
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179557 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_142"
+  locked TRUE
+}
+Solid {
+  translation -2.866667 0.0007 1.529623
+  rotation 0 1 0 -3.007179
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179547 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_143"
+  locked TRUE
+}
+Solid {
+  translation -3 0.0007 1.547005
+  rotation 0 1 0 -3.01674
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179379 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_144"
+  locked TRUE
+}
+Solid {
+  translation -3.133333 0.0007 1.562622
+  rotation 0 1 0 -3.03328
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179119 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_145"
+  locked TRUE
+}
+Solid {
+  translation -3.266667 0.0007 1.575699
+  rotation 0 1 0 -3.054395
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178842 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_146"
+  locked TRUE
+}
+Solid {
+  translation -3.4 0.0007 1.585809
+  rotation 0 1 0 -3.077451
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178608 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_147"
+  locked TRUE
+}
+Solid {
+  translation -3.533333 0.0007 1.592879
+  rotation 0 1 0 -3.099794
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17845 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_148"
+  locked TRUE
+}
+Solid {
+  translation -3.666667 0.0007 1.597175
+  rotation 0 1 0 -3.118976
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178367 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_149"
+  locked TRUE
+}
+Solid {
+  translation -3.8 0.0007 1.599258
+  rotation 0 1 0 -3.13297
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178338 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_150"
+  locked TRUE
+}
+Solid {
+  translation -3.933333 0.0007 1.599916
+  rotation 0 1 0 -3.140339
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178333 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_151"
+  locked TRUE
+}
+Solid {
+  translation -4.078414 0.0007 1.596148
+  rotation 0 1 0 3.092505
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_152"
+  locked TRUE
+}
+Solid {
+  translation -4.234486 0.0007 1.580776
+  rotation 0 1 0 2.99433
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_153"
+  locked TRUE
+}
+Solid {
+  translation -4.3883 0.0007 1.55018
+  rotation 0 1 0 2.896156
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_154"
+  locked TRUE
+}
+Solid {
+  translation -4.538374 0.0007 1.504656
+  rotation 0 1 0 2.797981
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_155"
+  locked TRUE
+}
+Solid {
+  translation -4.683264 0.0007 1.444641
+  rotation 0 1 0 2.699806
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_156"
+  locked TRUE
+}
+Solid {
+  translation -4.821574 0.0007 1.370713
+  rotation 0 1 0 2.601631
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_157"
+  locked TRUE
+}
+Solid {
+  translation -4.951971 0.0007 1.283584
+  rotation 0 1 0 2.503457
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_158"
+  locked TRUE
+}
+Solid {
+  translation -5.0732 0.0007 1.184094
+  rotation 0 1 0 2.405282
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_159"
+  locked TRUE
+}
+Solid {
+  translation -5.184094 0.0007 1.0732
+  rotation 0 1 0 2.307107
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_160"
+  locked TRUE
+}
+Solid {
+  translation -5.283584 0.0007 0.951971
+  rotation 0 1 0 2.208932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_161"
+  locked TRUE
+}
+Solid {
+  translation -5.370713 0.0007 0.821574
+  rotation 0 1 0 2.110758
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_162"
+  locked TRUE
+}
+Solid {
+  translation -5.444641 0.0007 0.683264
+  rotation 0 1 0 2.012583
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_163"
+  locked TRUE
+}
+Solid {
+  translation -5.504656 0.0007 0.538374
+  rotation 0 1 0 1.914408
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_164"
+  locked TRUE
+}
+Solid {
+  translation -5.55018 0.0007 0.3883
+  rotation 0 1 0 1.816233
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_165"
+  locked TRUE
+}
+Solid {
+  translation -5.580776 0.0007 0.234486
+  rotation 0 1 0 1.718058
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_166"
+  locked TRUE
+}
+Solid {
+  translation -5.596148 0.0007 0.078414
+  rotation 0 1 0 1.619884
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_167"
+  locked TRUE
+}
+Solid {
+  translation -5.596148 0.0007 -0.078414
+  rotation 0 1 0 1.521709
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_168"
+  locked TRUE
+}
+Solid {
+  translation -5.580776 0.0007 -0.234486
+  rotation 0 1 0 1.423534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_169"
+  locked TRUE
+}
+Solid {
+  translation -5.55018 0.0007 -0.3883
+  rotation 0 1 0 1.325359
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_170"
+  locked TRUE
+}
+Solid {
+  translation -5.504656 0.0007 -0.538374
+  rotation 0 1 0 1.227185
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_171"
+  locked TRUE
+}
+Solid {
+  translation -5.444641 0.0007 -0.683264
+  rotation 0 1 0 1.12901
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_172"
+  locked TRUE
+}
+Solid {
+  translation -5.370713 0.0007 -0.821574
+  rotation 0 1 0 1.030835
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_173"
+  locked TRUE
+}
+Solid {
+  translation -5.283584 0.0007 -0.951971
+  rotation 0 1 0 0.93266
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_174"
+  locked TRUE
+}
+Solid {
+  translation -5.184094 0.0007 -1.0732
+  rotation 0 1 0 0.834486
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_175"
+  locked TRUE
+}
+Solid {
+  translation -5.0732 0.0007 -1.184094
+  rotation 0 1 0 0.736311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_176"
+  locked TRUE
+}
+Solid {
+  translation -4.951971 0.0007 -1.283584
+  rotation 0 1 0 0.638136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_177"
+  locked TRUE
+}
+Solid {
+  translation -4.821574 0.0007 -1.370713
+  rotation 0 1 0 0.539961
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_178"
+  locked TRUE
+}
+Solid {
+  translation -4.683264 0.0007 -1.444641
+  rotation 0 1 0 0.441786
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_179"
+  locked TRUE
+}
+Solid {
+  translation -4.538374 0.0007 -1.504656
+  rotation 0 1 0 0.343612
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_180"
+  locked TRUE
+}
+Solid {
+  translation -4.3883 0.0007 -1.55018
+  rotation 0 1 0 0.245437
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_181"
+  locked TRUE
+}
+Solid {
+  translation -4.234486 0.0007 -1.580776
+  rotation 0 1 0 0.147262
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_182"
+  locked TRUE
+}
+Solid {
+  translation -4.078414 0.0007 -1.596148
+  rotation 0 1 0 0.049087
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.78 0.78 0.78
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.68
+      }
+    }
+  ]
+  name "road_segment_183"
+  locked TRUE
+}
+Solid {
+  translation -3.933333 0.0013 -1.599889
+  rotation 0 1 0 -0.001666
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178334 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_0"
+  locked TRUE
+}
+Solid {
+  translation -3.8 0.0013 -1.599022
+  rotation 0 1 0 -0.011333
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_1"
+  locked TRUE
+}
+Solid {
+  translation -3.666667 0.0013 -1.596328
+  rotation 0 1 0 -0.029066
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17839 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_2"
+  locked TRUE
+}
+Solid {
+  translation -3.533333 0.0013 -1.590931
+  rotation 0 1 0 -0.051843
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178513 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_3"
+  locked TRUE
+}
+Solid {
+  translation -3.4 0.0013 -1.582423
+  rotation 0 1 0 -0.07558
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178715 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_4"
+  locked TRUE
+}
+Solid {
+  translation -3.266667 0.0013 -1.570978
+  rotation 0 1 0 -0.095662
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178946 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_5"
+  locked TRUE
+}
+Solid {
+  translation -3.133333 0.0013 -1.557384
+  rotation 0 1 0 -0.107534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179108 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_6"
+  locked TRUE
+}
+Solid {
+  translation -3 0.0013 -1.543011
+  rotation 0 1 0 -0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_7"
+  locked TRUE
+}
+Solid {
+  translation -2.866667 0.0013 -1.529693
+  rotation 0 1 0 -0.091853
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178898 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_8"
+  locked TRUE
+}
+Solid {
+  translation -2.733333 0.0013 -1.519557
+  rotation 0 1 0 -0.059852
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178573 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_9"
+  locked TRUE
+}
+Solid {
+  translation -2.6 0.0013 -1.514795
+  rotation 0 1 0 -0.011506
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_10"
+  locked TRUE
+}
+Solid {
+  translation -2.466667 0.0013 -1.517415
+  rotation 0 1 0 0.05075
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178505 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_11"
+  locked TRUE
+}
+Solid {
+  translation -2.333333 0.0013 -1.528989
+  rotation 0 1 0 0.122206
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179335 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_12"
+  locked TRUE
+}
+Solid {
+  translation -2.2 0.0013 -1.550436
+  rotation 0 1 0 0.196327
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.180945 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_13"
+  locked TRUE
+}
+Solid {
+  translation -2.066667 0.0013 -1.581848
+  rotation 0 1 0 0.265842
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183188 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_14"
+  locked TRUE
+}
+Solid {
+  translation -1.933333 0.0013 -1.62239
+  rotation 0 1 0 0.324018
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185652 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_15"
+  locked TRUE
+}
+Solid {
+  translation -1.8 0.0013 -1.670292
+  rotation 0 1 0 0.365482
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187763 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_16"
+  locked TRUE
+}
+Solid {
+  translation -1.666667 0.0013 -1.72292
+  rotation 0 1 0 0.386311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188941 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_17"
+  locked TRUE
+}
+Solid {
+  translation -1.533333 0.0013 -1.776946
+  rotation 0 1 0 0.383634
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188785 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_18"
+  locked TRUE
+}
+Solid {
+  translation -1.4 0.0013 -1.828584
+  rotation 0 1 0 0.3552
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187211 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_19"
+  locked TRUE
+}
+Solid {
+  translation -1.266667 0.0013 -1.873888
+  rotation 0 1 0 0.299364
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.184539 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_20"
+  locked TRUE
+}
+Solid {
+  translation -1.133333 0.0013 -1.909081
+  rotation 0 1 0 0.215833
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.1815 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_21"
+  locked TRUE
+}
+Solid {
+  translation -1 0.0013 -1.930874
+  rotation 0 1 0 0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_22"
+  locked TRUE
+}
+Solid {
+  translation -0.866667 0.0013 -1.936772
+  rotation 0 1 0 -0.019183
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178358 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_23"
+  locked TRUE
+}
+Solid {
+  translation -0.733333 0.0013 -1.925309
+  rotation 0 1 0 -0.151589
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17988 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_24"
+  locked TRUE
+}
+Solid {
+  translation -0.6 0.0013 -1.896212
+  rotation 0 1 0 -0.276438
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183595 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_25"
+  locked TRUE
+}
+Solid {
+  translation -0.466667 0.0013 -1.850462
+  rotation 0 1 0 -0.382692
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.18873 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_26"
+  locked TRUE
+}
+Solid {
+  translation -0.333333 0.0013 -1.79026
+  rotation 0 1 0 -0.464042
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.194101 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_27"
+  locked TRUE
+}
+Solid {
+  translation -0.2 0.0013 -1.718879
+  rotation 0 1 0 -0.518242
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.198488 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_28"
+  locked TRUE
+}
+Solid {
+  translation -0.066667 0.0013 -1.640432
+  rotation 0 1 0 -0.545168
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.200938 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_29"
+  locked TRUE
+}
+Solid {
+  translation 0.066667 0.0013 -1.559568
+  rotation 0 1 0 -0.545168
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.200938 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_30"
+  locked TRUE
+}
+Solid {
+  translation 0.2 0.0013 -1.481121
+  rotation 0 1 0 -0.518242
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.198488 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_31"
+  locked TRUE
+}
+Solid {
+  translation 0.333333 0.0013 -1.40974
+  rotation 0 1 0 -0.464042
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.194101 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_32"
+  locked TRUE
+}
+Solid {
+  translation 0.466667 0.0013 -1.349538
+  rotation 0 1 0 -0.382692
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.18873 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_33"
+  locked TRUE
+}
+Solid {
+  translation 0.6 0.0013 -1.303788
+  rotation 0 1 0 -0.276438
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183595 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_34"
+  locked TRUE
+}
+Solid {
+  translation 0.733333 0.0013 -1.274691
+  rotation 0 1 0 -0.151589
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17988 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_35"
+  locked TRUE
+}
+Solid {
+  translation 0.866667 0.0013 -1.263228
+  rotation 0 1 0 -0.019183
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178358 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_36"
+  locked TRUE
+}
+Solid {
+  translation 1 0.0013 -1.269126
+  rotation 0 1 0 0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_37"
+  locked TRUE
+}
+Solid {
+  translation 1.133333 0.0013 -1.290919
+  rotation 0 1 0 0.215833
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.1815 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_38"
+  locked TRUE
+}
+Solid {
+  translation 1.266667 0.0013 -1.326112
+  rotation 0 1 0 0.299364
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.184539 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_39"
+  locked TRUE
+}
+Solid {
+  translation 1.4 0.0013 -1.371416
+  rotation 0 1 0 0.3552
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187211 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_40"
+  locked TRUE
+}
+Solid {
+  translation 1.533333 0.0013 -1.423054
+  rotation 0 1 0 0.383634
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188785 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_41"
+  locked TRUE
+}
+Solid {
+  translation 1.666667 0.0013 -1.47708
+  rotation 0 1 0 0.386311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188941 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_42"
+  locked TRUE
+}
+Solid {
+  translation 1.8 0.0013 -1.529708
+  rotation 0 1 0 0.365482
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187763 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_43"
+  locked TRUE
+}
+Solid {
+  translation 1.933333 0.0013 -1.57761
+  rotation 0 1 0 0.324018
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185652 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_44"
+  locked TRUE
+}
+Solid {
+  translation 2.066667 0.0013 -1.618152
+  rotation 0 1 0 0.265842
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183188 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_45"
+  locked TRUE
+}
+Solid {
+  translation 2.2 0.0013 -1.649564
+  rotation 0 1 0 0.196327
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.180945 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_46"
+  locked TRUE
+}
+Solid {
+  translation 2.333333 0.0013 -1.671011
+  rotation 0 1 0 0.122206
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179335 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_47"
+  locked TRUE
+}
+Solid {
+  translation 2.466667 0.0013 -1.682585
+  rotation 0 1 0 0.05075
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178505 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_48"
+  locked TRUE
+}
+Solid {
+  translation 2.6 0.0013 -1.685205
+  rotation 0 1 0 -0.011506
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_49"
+  locked TRUE
+}
+Solid {
+  translation 2.733333 0.0013 -1.680443
+  rotation 0 1 0 -0.059852
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178573 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_50"
+  locked TRUE
+}
+Solid {
+  translation 2.866667 0.0013 -1.670307
+  rotation 0 1 0 -0.091853
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178898 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_51"
+  locked TRUE
+}
+Solid {
+  translation 3 0.0013 -1.656989
+  rotation 0 1 0 -0.10724
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179104 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_52"
+  locked TRUE
+}
+Solid {
+  translation 3.133333 0.0013 -1.642616
+  rotation 0 1 0 -0.107534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179108 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_53"
+  locked TRUE
+}
+Solid {
+  translation 3.266667 0.0013 -1.629022
+  rotation 0 1 0 -0.095662
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178946 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_54"
+  locked TRUE
+}
+Solid {
+  translation 3.4 0.0013 -1.617577
+  rotation 0 1 0 -0.07558
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178715 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_55"
+  locked TRUE
+}
+Solid {
+  translation 3.533333 0.0013 -1.609069
+  rotation 0 1 0 -0.051843
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178513 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_56"
+  locked TRUE
+}
+Solid {
+  translation 3.666667 0.0013 -1.603672
+  rotation 0 1 0 -0.029066
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17839 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_57"
+  locked TRUE
+}
+Solid {
+  translation 3.8 0.0013 -1.600978
+  rotation 0 1 0 -0.011333
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178342 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_58"
+  locked TRUE
+}
+Solid {
+  translation 3.933333 0.0013 -1.600111
+  rotation 0 1 0 -0.001666
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178334 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_59"
+  locked TRUE
+}
+Solid {
+  translation 4.078414 0.0013 -1.596148
+  rotation 0 1 0 -0.049087
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_60"
+  locked TRUE
+}
+Solid {
+  translation 4.234486 0.0013 -1.580776
+  rotation 0 1 0 -0.147262
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_61"
+  locked TRUE
+}
+Solid {
+  translation 4.3883 0.0013 -1.55018
+  rotation 0 1 0 -0.245437
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_62"
+  locked TRUE
+}
+Solid {
+  translation 4.538374 0.0013 -1.504656
+  rotation 0 1 0 -0.343612
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_63"
+  locked TRUE
+}
+Solid {
+  translation 4.683264 0.0013 -1.444641
+  rotation 0 1 0 -0.441786
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_64"
+  locked TRUE
+}
+Solid {
+  translation 4.821574 0.0013 -1.370713
+  rotation 0 1 0 -0.539961
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_65"
+  locked TRUE
+}
+Solid {
+  translation 4.951971 0.0013 -1.283584
+  rotation 0 1 0 -0.638136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_66"
+  locked TRUE
+}
+Solid {
+  translation 5.0732 0.0013 -1.184094
+  rotation 0 1 0 -0.736311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_67"
+  locked TRUE
+}
+Solid {
+  translation 5.184094 0.0013 -1.0732
+  rotation 0 1 0 -0.834486
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_68"
+  locked TRUE
+}
+Solid {
+  translation 5.283584 0.0013 -0.951971
+  rotation 0 1 0 -0.93266
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_69"
+  locked TRUE
+}
+Solid {
+  translation 5.370713 0.0013 -0.821574
+  rotation 0 1 0 -1.030835
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_70"
+  locked TRUE
+}
+Solid {
+  translation 5.444641 0.0013 -0.683264
+  rotation 0 1 0 -1.12901
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_71"
+  locked TRUE
+}
+Solid {
+  translation 5.504656 0.0013 -0.538374
+  rotation 0 1 0 -1.227185
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_72"
+  locked TRUE
+}
+Solid {
+  translation 5.55018 0.0013 -0.3883
+  rotation 0 1 0 -1.325359
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_73"
+  locked TRUE
+}
+Solid {
+  translation 5.580776 0.0013 -0.234486
+  rotation 0 1 0 -1.423534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_74"
+  locked TRUE
+}
+Solid {
+  translation 5.596148 0.0013 -0.078414
+  rotation 0 1 0 -1.521709
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_75"
+  locked TRUE
+}
+Solid {
+  translation 5.596148 0.0013 0.078414
+  rotation 0 1 0 -1.619884
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_76"
+  locked TRUE
+}
+Solid {
+  translation 5.580776 0.0013 0.234486
+  rotation 0 1 0 -1.718058
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_77"
+  locked TRUE
+}
+Solid {
+  translation 5.55018 0.0013 0.3883
+  rotation 0 1 0 -1.816233
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_78"
+  locked TRUE
+}
+Solid {
+  translation 5.504656 0.0013 0.538374
+  rotation 0 1 0 -1.914408
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_79"
+  locked TRUE
+}
+Solid {
+  translation 5.444641 0.0013 0.683264
+  rotation 0 1 0 -2.012583
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_80"
+  locked TRUE
+}
+Solid {
+  translation 5.370713 0.0013 0.821574
+  rotation 0 1 0 -2.110758
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_81"
+  locked TRUE
+}
+Solid {
+  translation 5.283584 0.0013 0.951971
+  rotation 0 1 0 -2.208932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_82"
+  locked TRUE
+}
+Solid {
+  translation 5.184094 0.0013 1.0732
+  rotation 0 1 0 -2.307107
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_83"
+  locked TRUE
+}
+Solid {
+  translation 5.0732 0.0013 1.184094
+  rotation 0 1 0 -2.405282
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_84"
+  locked TRUE
+}
+Solid {
+  translation 4.951971 0.0013 1.283584
+  rotation 0 1 0 -2.503457
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_85"
+  locked TRUE
+}
+Solid {
+  translation 4.821574 0.0013 1.370713
+  rotation 0 1 0 -2.601631
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_86"
+  locked TRUE
+}
+Solid {
+  translation 4.683264 0.0013 1.444641
+  rotation 0 1 0 -2.699806
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_87"
+  locked TRUE
+}
+Solid {
+  translation 4.538374 0.0013 1.504656
+  rotation 0 1 0 -2.797981
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_88"
+  locked TRUE
+}
+Solid {
+  translation 4.3883 0.0013 1.55018
+  rotation 0 1 0 -2.896156
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_89"
+  locked TRUE
+}
+Solid {
+  translation 4.234486 0.0013 1.580776
+  rotation 0 1 0 -2.99433
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_90"
+  locked TRUE
+}
+Solid {
+  translation 4.078414 0.0013 1.596148
+  rotation 0 1 0 -3.092505
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_91"
+  locked TRUE
+}
+Solid {
+  translation 3.933333 0.0013 1.599916
+  rotation 0 1 0 3.140339
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178333 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_92"
+  locked TRUE
+}
+Solid {
+  translation 3.8 0.0013 1.599258
+  rotation 0 1 0 3.13297
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178338 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_93"
+  locked TRUE
+}
+Solid {
+  translation 3.666667 0.0013 1.597175
+  rotation 0 1 0 3.118976
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178367 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_94"
+  locked TRUE
+}
+Solid {
+  translation 3.533333 0.0013 1.592879
+  rotation 0 1 0 3.099794
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17845 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_95"
+  locked TRUE
+}
+Solid {
+  translation 3.4 0.0013 1.585809
+  rotation 0 1 0 3.077451
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178608 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_96"
+  locked TRUE
+}
+Solid {
+  translation 3.266667 0.0013 1.575699
+  rotation 0 1 0 3.054395
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178842 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_97"
+  locked TRUE
+}
+Solid {
+  translation 3.133333 0.0013 1.562622
+  rotation 0 1 0 3.03328
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179119 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_98"
+  locked TRUE
+}
+Solid {
+  translation 3 0.0013 1.547005
+  rotation 0 1 0 3.01674
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179379 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_99"
+  locked TRUE
+}
+Solid {
+  translation 2.866667 0.0013 1.529623
+  rotation 0 1 0 3.007179
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179547 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_100"
+  locked TRUE
+}
+Solid {
+  translation 2.733333 0.0013 1.511554
+  rotation 0 1 0 3.00661
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179557 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_101"
+  locked TRUE
+}
+Solid {
+  translation 2.6 0.0013 1.494119
+  rotation 0 1 0 3.016533
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179383 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_102"
+  locked TRUE
+}
+Solid {
+  translation 2.466667 0.0013 1.478795
+  rotation 0 1 0 3.03783
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179054 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_103"
+  locked TRUE
+}
+Solid {
+  translation 2.333333 0.0013 1.467115
+  rotation 0 1 0 3.070646
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17867 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_104"
+  locked TRUE
+}
+Solid {
+  translation 2.2 0.0013 1.460555
+  rotation 0 1 0 3.114257
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178383 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_105"
+  locked TRUE
+}
+Solid {
+  translation 2.066667 0.0013 1.460423
+  rotation 0 1 0 -3.116231
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178376 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_106"
+  locked TRUE
+}
+Solid {
+  translation 1.933333 0.0013 1.467758
+  rotation 0 1 0 -3.057143
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17881 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_107"
+  locked TRUE
+}
+Solid {
+  translation 1.8 0.0013 1.483233
+  rotation 0 1 0 -2.995162
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179776 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_108"
+  locked TRUE
+}
+Solid {
+  translation 1.666667 0.0013 1.507093
+  rotation 0 1 0 -2.934205
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181253 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_109"
+  locked TRUE
+}
+Solid {
+  translation 1.533333 0.0013 1.539104
+  rotation 0 1 0 -2.878111
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183099 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_110"
+  locked TRUE
+}
+Solid {
+  translation 1.4 0.0013 1.578544
+  rotation 0 1 0 -2.830221
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185069 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_111"
+  locked TRUE
+}
+Solid {
+  translation 1.266667 0.0013 1.624217
+  rotation 0 1 0 -2.793152
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.186858 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_112"
+  locked TRUE
+}
+Solid {
+  translation 1.133333 0.0013 1.674507
+  rotation 0 1 0 -2.768799
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188167 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_113"
+  locked TRUE
+}
+Solid {
+  translation 1 0.0013 1.727448
+  rotation 0 1 0 -2.75847
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188755 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_114"
+  locked TRUE
+}
+Solid {
+  translation 0.866667 0.0013 1.780832
+  rotation 0 1 0 -2.763057
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188492 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_115"
+  locked TRUE
+}
+Solid {
+  translation 0.733333 0.0013 1.832322
+  rotation 0 1 0 -2.783136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187383 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_116"
+  locked TRUE
+}
+Solid {
+  translation 0.6 0.0013 1.879588
+  rotation 0 1 0 -2.818932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185588 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_117"
+  locked TRUE
+}
+Solid {
+  translation 0.466667 0.0013 1.920433
+  rotation 0 1 0 -2.87013
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183402 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_118"
+  locked TRUE
+}
+Solid {
+  translation 0.333333 0.0013 1.952924
+  rotation 0 1 0 -2.93553
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181215 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_119"
+  locked TRUE
+}
+Solid {
+  translation 0.2 0.0013 1.975501
+  rotation 0 1 0 -3.012682
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179449 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_120"
+  locked TRUE
+}
+Solid {
+  translation 0.066667 0.0013 1.987072
+  rotation 0 1 0 -3.097696
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178462 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_121"
+  locked TRUE
+}
+Solid {
+  translation -0.066667 0.0013 1.987072
+  rotation 0 1 0 3.097696
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178462 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_122"
+  locked TRUE
+}
+Solid {
+  translation -0.2 0.0013 1.975501
+  rotation 0 1 0 3.012682
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179449 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_123"
+  locked TRUE
+}
+Solid {
+  translation -0.333333 0.0013 1.952924
+  rotation 0 1 0 2.93553
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181215 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_124"
+  locked TRUE
+}
+Solid {
+  translation -0.466667 0.0013 1.920433
+  rotation 0 1 0 2.87013
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183402 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_125"
+  locked TRUE
+}
+Solid {
+  translation -0.6 0.0013 1.879588
+  rotation 0 1 0 2.818932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185588 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_126"
+  locked TRUE
+}
+Solid {
+  translation -0.733333 0.0013 1.832322
+  rotation 0 1 0 2.783136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.187383 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_127"
+  locked TRUE
+}
+Solid {
+  translation -0.866667 0.0013 1.780832
+  rotation 0 1 0 2.763057
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188492 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_128"
+  locked TRUE
+}
+Solid {
+  translation -1 0.0013 1.727448
+  rotation 0 1 0 2.75847
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188755 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_129"
+  locked TRUE
+}
+Solid {
+  translation -1.133333 0.0013 1.674507
+  rotation 0 1 0 2.768799
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.188167 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_130"
+  locked TRUE
+}
+Solid {
+  translation -1.266667 0.0013 1.624217
+  rotation 0 1 0 2.793152
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.186858 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_131"
+  locked TRUE
+}
+Solid {
+  translation -1.4 0.0013 1.578544
+  rotation 0 1 0 2.830221
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.185069 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_132"
+  locked TRUE
+}
+Solid {
+  translation -1.533333 0.0013 1.539104
+  rotation 0 1 0 2.878111
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.183099 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_133"
+  locked TRUE
+}
+Solid {
+  translation -1.666667 0.0013 1.507093
+  rotation 0 1 0 2.934205
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.181253 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_134"
+  locked TRUE
+}
+Solid {
+  translation -1.8 0.0013 1.483233
+  rotation 0 1 0 2.995162
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179776 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_135"
+  locked TRUE
+}
+Solid {
+  translation -1.933333 0.0013 1.467758
+  rotation 0 1 0 3.057143
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17881 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_136"
+  locked TRUE
+}
+Solid {
+  translation -2.066667 0.0013 1.460423
+  rotation 0 1 0 3.116231
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178376 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_137"
+  locked TRUE
+}
+Solid {
+  translation -2.2 0.0013 1.460555
+  rotation 0 1 0 -3.114257
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178383 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_138"
+  locked TRUE
+}
+Solid {
+  translation -2.333333 0.0013 1.467115
+  rotation 0 1 0 -3.070646
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17867 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_139"
+  locked TRUE
+}
+Solid {
+  translation -2.466667 0.0013 1.478795
+  rotation 0 1 0 -3.03783
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179054 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_140"
+  locked TRUE
+}
+Solid {
+  translation -2.6 0.0013 1.494119
+  rotation 0 1 0 -3.016533
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179383 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_141"
+  locked TRUE
+}
+Solid {
+  translation -2.733333 0.0013 1.511554
+  rotation 0 1 0 -3.00661
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179557 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_142"
+  locked TRUE
+}
+Solid {
+  translation -2.866667 0.0013 1.529623
+  rotation 0 1 0 -3.007179
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179547 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_143"
+  locked TRUE
+}
+Solid {
+  translation -3 0.0013 1.547005
+  rotation 0 1 0 -3.01674
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179379 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_144"
+  locked TRUE
+}
+Solid {
+  translation -3.133333 0.0013 1.562622
+  rotation 0 1 0 -3.03328
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.179119 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_145"
+  locked TRUE
+}
+Solid {
+  translation -3.266667 0.0013 1.575699
+  rotation 0 1 0 -3.054395
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178842 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_146"
+  locked TRUE
+}
+Solid {
+  translation -3.4 0.0013 1.585809
+  rotation 0 1 0 -3.077451
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178608 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_147"
+  locked TRUE
+}
+Solid {
+  translation -3.533333 0.0013 1.592879
+  rotation 0 1 0 -3.099794
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.17845 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_148"
+  locked TRUE
+}
+Solid {
+  translation -3.666667 0.0013 1.597175
+  rotation 0 1 0 -3.118976
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178367 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_149"
+  locked TRUE
+}
+Solid {
+  translation -3.8 0.0013 1.599258
+  rotation 0 1 0 -3.13297
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178338 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_150"
+  locked TRUE
+}
+Solid {
+  translation -3.933333 0.0013 1.599916
+  rotation 0 1 0 -3.140339
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.178333 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_151"
+  locked TRUE
+}
+Solid {
+  translation -4.078414 0.0013 1.596148
+  rotation 0 1 0 3.092505
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_152"
+  locked TRUE
+}
+Solid {
+  translation -4.234486 0.0013 1.580776
+  rotation 0 1 0 2.99433
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_153"
+  locked TRUE
+}
+Solid {
+  translation -4.3883 0.0013 1.55018
+  rotation 0 1 0 2.896156
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_154"
+  locked TRUE
+}
+Solid {
+  translation -4.538374 0.0013 1.504656
+  rotation 0 1 0 2.797981
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_155"
+  locked TRUE
+}
+Solid {
+  translation -4.683264 0.0013 1.444641
+  rotation 0 1 0 2.699806
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_156"
+  locked TRUE
+}
+Solid {
+  translation -4.821574 0.0013 1.370713
+  rotation 0 1 0 2.601631
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_157"
+  locked TRUE
+}
+Solid {
+  translation -4.951971 0.0013 1.283584
+  rotation 0 1 0 2.503457
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_158"
+  locked TRUE
+}
+Solid {
+  translation -5.0732 0.0013 1.184094
+  rotation 0 1 0 2.405282
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_159"
+  locked TRUE
+}
+Solid {
+  translation -5.184094 0.0013 1.0732
+  rotation 0 1 0 2.307107
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_160"
+  locked TRUE
+}
+Solid {
+  translation -5.283584 0.0013 0.951971
+  rotation 0 1 0 2.208932
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_161"
+  locked TRUE
+}
+Solid {
+  translation -5.370713 0.0013 0.821574
+  rotation 0 1 0 2.110758
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_162"
+  locked TRUE
+}
+Solid {
+  translation -5.444641 0.0013 0.683264
+  rotation 0 1 0 2.012583
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_163"
+  locked TRUE
+}
+Solid {
+  translation -5.504656 0.0013 0.538374
+  rotation 0 1 0 1.914408
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_164"
+  locked TRUE
+}
+Solid {
+  translation -5.55018 0.0013 0.3883
+  rotation 0 1 0 1.816233
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_165"
+  locked TRUE
+}
+Solid {
+  translation -5.580776 0.0013 0.234486
+  rotation 0 1 0 1.718058
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_166"
+  locked TRUE
+}
+Solid {
+  translation -5.596148 0.0013 0.078414
+  rotation 0 1 0 1.619884
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_167"
+  locked TRUE
+}
+Solid {
+  translation -5.596148 0.0013 -0.078414
+  rotation 0 1 0 1.521709
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_168"
+  locked TRUE
+}
+Solid {
+  translation -5.580776 0.0013 -0.234486
+  rotation 0 1 0 1.423534
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_169"
+  locked TRUE
+}
+Solid {
+  translation -5.55018 0.0013 -0.3883
+  rotation 0 1 0 1.325359
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_170"
+  locked TRUE
+}
+Solid {
+  translation -5.504656 0.0013 -0.538374
+  rotation 0 1 0 1.227185
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_171"
+  locked TRUE
+}
+Solid {
+  translation -5.444641 0.0013 -0.683264
+  rotation 0 1 0 1.12901
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_172"
+  locked TRUE
+}
+Solid {
+  translation -5.370713 0.0013 -0.821574
+  rotation 0 1 0 1.030835
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_173"
+  locked TRUE
+}
+Solid {
+  translation -5.283584 0.0013 -0.951971
+  rotation 0 1 0 0.93266
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_174"
+  locked TRUE
+}
+Solid {
+  translation -5.184094 0.0013 -1.0732
+  rotation 0 1 0 0.834486
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_175"
+  locked TRUE
+}
+Solid {
+  translation -5.0732 0.0013 -1.184094
+  rotation 0 1 0 0.736311
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_176"
+  locked TRUE
+}
+Solid {
+  translation -4.951971 0.0013 -1.283584
+  rotation 0 1 0 0.638136
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_177"
+  locked TRUE
+}
+Solid {
+  translation -4.821574 0.0013 -1.370713
+  rotation 0 1 0 0.539961
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_178"
+  locked TRUE
+}
+Solid {
+  translation -4.683264 0.0013 -1.444641
+  rotation 0 1 0 0.441786
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_179"
+  locked TRUE
+}
+Solid {
+  translation -4.538374 0.0013 -1.504656
+  rotation 0 1 0 0.343612
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_180"
+  locked TRUE
+}
+Solid {
+  translation -4.3883 0.0013 -1.55018
+  rotation 0 1 0 0.245437
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_181"
+  locked TRUE
+}
+Solid {
+  translation -4.234486 0.0013 -1.580776
+  rotation 0 1 0 0.147262
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_182"
+  locked TRUE
+}
+Solid {
+  translation -4.078414 0.0013 -1.596148
+  rotation 0 1 0 0.049087
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.015 0.015 0.015
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.202017 0.001 0.045
+      }
+    }
+  ]
+  name "black_line_183"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.3025
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_0"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.3875
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_1"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.4725
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_2"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.5575
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_3"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.6425
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_4"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.7275
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_5"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.8125
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.02 0.02 0.02
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_6"
+  locked TRUE
+}
+Solid {
+  translation -4 0.0012 -1.8975
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.98 0.98 0.98
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.08 0.0004 0.085
+      }
+    }
+  ]
+  name "start_check_7"
+  locked TRUE
+}
+Robot {
+  supervisor TRUE
+  translation -4 0.085 -1.6
+  rotation 0 1 0 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.08 0.22 0.75
+        roughness 0.65
+      }
+      geometry Box {
+        size 0.3 0.12 0.28
+      }
+    }
+    Solid {
+      translation 0.12 -0.055 0
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.2 0.2 0.2
+          }
+          geometry Sphere {
+            radius 0.03
+          }
+        }
+      ]
+      name "skid"
+      contactMaterial "body"
+      boundingObject Sphere {
+        radius 0.03
+      }
+      physics Physics {
+        mass 0.01
+      }
+    }
+    Camera {
+      translation 0.15 0.1 0
+      rotation -0.889126 0.323616 -0.323616 1.688043
+      name "front_camera"
+      fieldOfView 1.396263
+      width 640
+      height 480
+      near 0.02
+      far 20
+      antiAliasing TRUE
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 0 -1
+        anchor -0.08 -0.035 -0.16
+      }
+      device [
+        RotationalMotor {
+          name "left_motor"
+          maxVelocity 20
+          maxTorque 0.8
+        }
+      ]
+      endPoint Solid {
+        translation -0.08 -0.035 -0.16
+        rotation 1 0 0 1.5707963
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.1 0.1
+              roughness 1
+            }
+            geometry Cylinder {
+              height 0.03
+              radius 0.05
+            }
+          }
+        ]
+        name "wheel_left"
+        contactMaterial "wheel"
+        boundingObject Cylinder {
+          height 0.03
+          radius 0.05
+        }
+        physics Physics {
+          mass 0.1
+        }
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 0 -1
+        anchor -0.08 -0.035 0.16
+      }
+      device [
+        RotationalMotor {
+          name "right_motor"
+          maxVelocity 20
+          maxTorque 0.8
+        }
+      ]
+      endPoint Solid {
+        translation -0.08 -0.035 0.16
+        rotation 1 0 0 1.5707963
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.1 0.1 0.1
+              roughness 1
+            }
+            geometry Cylinder {
+              height 0.03
+              radius 0.05
+            }
+          }
+        ]
+        name "wheel_right"
+        contactMaterial "wheel"
+        boundingObject Cylinder {
+          height 0.03
+          radius 0.05
+        }
+        physics Physics {
+          mass 0.1
+        }
+      }
+    }
+  ]
+  name "vision_test_vehicle"
+  contactMaterial "body"
+  boundingObject Box {
+    size 0.3 0.12 0.28
+  }
+  physics Physics {
+    mass 1
+  }
+  controller "line_follower"
+  controllerArgs [ "--path-json" "worlds/circuit.path.json" ]
+}

@@ -41,3 +41,4 @@ controllers/line_follower_cpp/*.exp
 controllers/line_follower_cpp/*.lib
 controllers/line_follower_cpp/line_follower_cpp
 worlds/.*.wbproj
+worlds/circuit_cpp.wbt

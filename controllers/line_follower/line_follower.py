@@ -352,7 +352,13 @@ def main(argv):
     limit_x, limit_z = ((arena[0] / 2 + 0.2, arena[1] / 2 + 0.2) if arena else
                         (P.SIM["arena_limit_x"], P.SIM["arena_limit_z"]))
     control_settings = dict(P.CONTROL)
-    keyboard = robot.getKeyboard() if course_json.get("live_tuning", False) else None
+    loop = course_json.get("loop", False)
+    checkpoint = 1
+    speed_file = os.getenv("LAB_SPEED")
+    stop_file = os.getenv("LAB_STOP")
+    if loop:
+        control_settings["wheel_speed_limit_mps"] = 0.90
+    keyboard = robot.getKeyboard() if course_json.get("live_tuning", False) and not os.getenv("LAB_SCORED") else None
     held_keys: set[int] = set()
     tuning_events = []
     if keyboard is not None:
@@ -559,6 +565,7 @@ def main(argv):
     captured = False
     step = 0
     started = time.perf_counter()
+    cpu_origin = time.process_time()
     sampled_at = started
     cpu_percent = None
     if process:
@@ -586,6 +593,9 @@ def main(argv):
             if args.max_steps and step >= args.max_steps:
                 stop_reason = "max-steps reached"
                 break
+            if stop_file and (passes >= 3 or Path(stop_file).exists()):
+                stop_reason = "completed" if passes >= 3 else "dashboard stopped"
+                break
             if keyboard is not None:
                 pressed = set()
                 while (key := keyboard.getKey()) != -1:
@@ -596,6 +606,16 @@ def main(argv):
                     stop_reason = "keyboard-finish"
                     break
                 before = (control_settings["speed_max_mps"], control_settings["lookahead_max_m"])
+                if speed_file and step % 5 == 0:
+                    for name, setting, low, high in (
+                        ("speed", "speed_max_mps", 0.14, 0.90),
+                        ("lookahead", "lookahead_max_m", 0.20, 0.72),
+                    ):
+                        source = Path(speed_file).with_name(name)
+                        if source.exists():
+                            pending = source.rename(source.with_suffix(".reading"))
+                            control_settings[setting] = min(high, max(low, float(pending.read_text())))
+                            pending.unlink()
                 control_lib.tune(control_settings, P.CONTROL, fresh, P.BIRDSEYE["forward_max_m"])
                 after = (control_settings["speed_max_mps"], control_settings["lookahead_max_m"])
                 if after != before:
@@ -679,10 +699,19 @@ def main(argv):
 
             # A pass is one traversal of the open course; at the end the
             # supervisor puts the car back on the start line and keeps counting.
+            if loop:
+                fraction = truth["s"] / course.length
+                if checkpoint < 4 and checkpoint / 4 <= fraction < checkpoint / 4 + 0.05:
+                    checkpoint += 1
+                elif checkpoint == 4 and fraction < 0.05:
+                    passes += 1
+                    checkpoint = 1
+                elif checkpoint == 1 and fraction > 0.95:
+                    truth["s"] = 0.0
             progress_s = truth["s"] + passes * course.length
             finished = truth["s"] >= course.length - P.SIM["finish_margin_m"]
             strayed = abs(x) > limit_x or abs(z) > limit_z
-            if (finished or strayed) and not args.no_reset:
+            if not loop and (finished or strayed) and not args.no_reset:
                 passes += int(finished)
                 excursions += int(strayed and not finished)
                 teleport_to_start(self_node, translation_field, rotation_field,
@@ -720,6 +749,10 @@ def main(argv):
                 "infer_ms": detection.get("infer_ms") if detector else None,
                 "rss_mb": rss_mb,
                 "cpu_percent": cpu_percent,
+                "cpu_s": time.process_time() - cpu_origin,
+                "lookahead_limit": control_settings["lookahead_max_m"],
+                "lookahead_m": cmd["lookahead_m"],
+                "cap": control_settings["speed_max_mps"],
                 "v_true": round(v_true, 4) if v_true is not None else None,
                 "enhance_ms": round(enhance_stats["enhance_ms"], 3),
                 "clahe_delta": round(enhance_stats["clahe_delta"], 4),
@@ -755,6 +788,8 @@ def main(argv):
                                    tuning=control_settings if keyboard is not None else None)
                 cpu = "--" if cpu_percent is None else f"{cpu_percent:.1f}"
                 ram = "--" if rss_mb is None else f"{rss_mb:.1f}"
+                if loop:
+                    lines.append(f"Lap {min(3, passes+1)}/3")
                 lines.insert(1, f"Python | CPU {cpu}% | RSS {ram} MB")
                 hud.show(lines, warning=status != "driving")
 
@@ -822,6 +857,8 @@ def main(argv):
         except Exception as exc:
             print(f"[line_follower] report failed: {exc!r}", file=sys.stderr)
 
+    if stop_file and stop_reason != "simulation ended":
+        robot.simulationQuit(0)
     return 0
 
 

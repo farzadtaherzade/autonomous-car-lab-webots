@@ -205,6 +205,21 @@ def camera_rotation() -> tuple[float, float, float, float]:
 # --------------------------------------------------------------------------
 # centreline: ordered polyline through the segment joints
 # --------------------------------------------------------------------------
+def circuit_segments():
+    # Smooth lane changes with tangent semicircles at either end.
+    points = [(-4, -1.6)]
+    for direction in (1, -1):
+        for i in range(1, 61):
+            t = i / 60
+            wave = math.sin(math.pi*t)**2 * math.sin((4 if direction == 1 else 3)*math.pi*t)
+            points.append((direction*(8*t-4), direction*(-1.6 + 0.39*wave)))
+        for i in range(1, 33):
+            a = math.pi*i/32
+            points.append((direction*(4+1.6*math.sin(a)), -direction*1.6*math.cos(a)))
+    return [((x+u)/2, (z+v)/2, math.atan2(z-v, u-x), math.hypot(u-x,v-z))
+            for (x,z),(u,v) in zip(points,points[1:])]
+
+
 def s_curve_segments():
     """Three smooth lane changes with a straight approach and exit."""
     points = [(-10.8, -3.0), (-9.1, -3.0)]
@@ -578,7 +593,7 @@ def path_document(points, course_length, terminal_gap, world_path, start, note) 
 def main() -> int:
     here = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--track", choices=("test_track", "s_curve"), default="test_track")
+    parser.add_argument("--track", choices=("test_track", "s_curve", "circuit"), default="test_track")
     parser.add_argument("--out", type=Path, help="override worlds/<track>.wbt")
     parser.add_argument("--path-out", type=Path, default=None,
                         help="centreline JSON (default: alongside the world)")
@@ -592,6 +607,12 @@ def main() -> int:
     segments = s_curve_segments() if new_track else SEGMENTS
     start = (-10.55, -3.0, 0.0) if new_track else (START_X, START_Z, START_YAW)
     wide_arena = (26.0, 12.0) if new_track else None
+    loop = args.track == "circuit"
+    if loop:
+        new_track = True
+        segments = circuit_segments()
+        start = (-4.0, -1.6, 0.0)
+        wide_arena = (15.0, 9.0)
     points, course_length, joints, terminal_gap = build_centreline(segments)
     path_ref = path_out.resolve()
     if path_ref.is_relative_to(here):
@@ -610,14 +631,14 @@ def main() -> int:
     worst_gap = max(gap for _, gap in joints)
     if worst_gap > P.WORLD["validation_gap_max"]:
         raise SystemExit(f"centreline has a {worst_gap:.2f} m gap - check SEGMENTS")
-    if terminal_gap < P.WORLD["terminal_gap_min"]:
+    if not loop and terminal_gap < P.WORLD["terminal_gap_min"]:
         raise SystemExit("centreline closes into a loop - set loop=True in path data")
 
     print(f"segments      : {len(segments)}")
     print(f"nodes/braces  : {world.count('{')} balanced")
-    print(f"centreline    : {len(points)} points, {course_length:.2f} m course (open)")
+    print(f"centreline    : {len(points)} points, {course_length:.2f} m course")
     print(f"segment joints: worst gap {worst_gap * 1000:.1f} mm")
-    print(f"terminal gap  : {terminal_gap:.2f} m (open course, car resets at the end)")
+    print(f"terminal gap  : {terminal_gap:.2f} m")
     print(f"start pose    : ({start[0]:.2f}, {start[1]:.2f}) yaw {start[2]:.2f} rad")
 
     if args.check:
@@ -638,6 +659,8 @@ def main() -> int:
     if wide_arena:
         document["arena_size_m"] = list(wide_arena)
         document["live_tuning"] = True
+    if loop:
+        document.update(loop=True, note="Continuous technical circuit")
     path_out.write_text(json.dumps(document, indent=2), encoding="utf-8")
     print(f"wrote         : {path_out}")
     return 0

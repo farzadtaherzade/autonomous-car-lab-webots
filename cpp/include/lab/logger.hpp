@@ -36,6 +36,7 @@ struct FrameRow {
   std::optional<double> infer_ms;
   std::optional<double> rss_mb;
   std::optional<double> cpu_percent;
+  double cpu_s{}, cap{}, lookahead_limit{}, lookahead_m{};
   std::optional<double> v_true;
   double enhance_ms{0.0};
   double clahe_delta{0.0};

@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Car Lab · Circuit monitor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1520px;
+      padding: 24px 4vw;
+      background: #f4f7f9;
+      color: #122937;
+      font: 15px system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    nav,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid #bdcbd3;
+    }
+    b {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+    }
+    b svg {
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    nav,
+    footer {
+      margin-left: auto;
+    }
+    button,
+    select {
+      cursor: pointer;
+      border: 1px solid #aebfc8;
+      border-radius: 6px;
+      padding: 10px 15px;
+      background: white;
+      color: inherit;
+      font: 600 14px system-ui;
+    }
+    button:hover {
+      border-color: #123c58;
+    }
+    button:disabled,
+    select:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    #race {
+      background: #123c58;
+      color: white;
+    }
+    #stop {
+      color: #ab3020;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 42px);
+      letter-spacing: -1.6px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+    small,
+    footer,
+    output {
+      font-size: 13px;
+      color: #496171;
+    }
+    #state {
+      margin-left: auto;
+      font-weight: 600;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+    section,
+    aside {
+      background: white;
+      border: 1px solid #d4dfe4;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+    }
+    section .row,
+    aside {
+      padding: 18px 22px;
+    }
+    #map {
+      width: 100%;
+      flex: 1;
+      background:
+        radial-gradient(#cbdbe2 0.8px, transparent 1px) 0 0/14px 14px,
+        #f8fbfc;
+    }
+    #map text {
+      font: 2.9px system-ui;
+      fill: #415c6e;
+    }
+    #map .tag {
+      font-weight: bold;
+      fill: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: right;
+      border-bottom: 1px solid #e1e9ed;
+      padding: 8px 0;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      color: #48616e;
+    }
+    td {
+      font-weight: 600;
+    }
+    td:first-child {
+      font-weight: 400;
+    }
+    .py,
+    th:nth-child(2) {
+      color: #005abb;
+    }
+    .cpp,
+    th:nth-child(3) {
+      color: #b53d14;
+    }
+    #controls {
+      margin-top: auto;
+      padding: 17px 22px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 80px;
+    }
+    input {
+      accent-color: #095db0;
+    }
+    output {
+      min-width: 76px;
+      text-align: right;
+    }
+    #sliders label {
+      flex-wrap: wrap;
+      margin: 9px 0;
+    }
+    #sliders label span {
+      width: 135px;
+    }
+    #sliders input[type="number"] {
+      font: inherit;
+      width: 85px;
+      border: 1px solid #aebfc8;
+      border-radius: 5px;
+      padding: 6px;
+      color: inherit;
+    }
+    #changes {
+      margin: 18px 0;
+      overflow: auto;
+    }
+    #changes td {
+      white-space: nowrap;
+      padding-right: 6px;
+    }
+    #charts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: white;
+      border-block: 1px solid #c8d6dd;
+    }
+    figure {
+      margin: 0;
+      padding: 16px;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+    }
+    figcaption {
+      font-weight: 600;
+    }
+    footer {
+      padding: 16px 0;
+    }
+    footer button {
+      padding: 6px 12px;
+    }
+    #msg {
+      color: #ad3814;
+    }
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      #map {
+        min-height: 220px;
+      }
+      nav {
+        margin-left: 0;
+      }
+    }
+    @media (max-width: 690px) {
+      #charts {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 14px;
+      }
+      button,
+      select {
+        font-size: 13px;
+        padding: 9px;
+      }
+      aside,
+      section .row,
+      #controls {
+        padding: 12px;
+      }
+      nav {
+        gap: 6px;
+      }
+      #map {
+        min-height: 165px;
+      }
+      #state {
+        margin-left: 0;
+      }
+    }
+  </style>
+  <header>
+    <b
+      ><svg width="35" height="32" viewBox="0 0 36 32">
+        <path d="M2 28L15 4H24L11 28Z" fill="#005abb" />
+        <path d="M17 28L26 11L35 28Z" fill="#c74c1d" /></svg
+      >Car Lab</b
+    >
+    <small id="state" role="status">Connecting…</small>
+    <nav>
+      <button id="race">Start practice</button
+      ><button id="benchmark">Run benchmark</button
+      ><button id="stop">Stop</button>
+    </nav>
+  </header>
+  <div class="row" style="margin: 22px 0">
+    <h1 id="title">Circuit monitor</h1>
+    <select id="archive" aria-label="Session">
+      <option value="">Live session</option>
+    </select>
+  </div>
+  <div id="msg" role="alert"></div>
+  <main>
+    <section>
+      <div class="row">
+        <h2>Technical circuit</h2>
+        <small id="distance"></small>
+      </div>
+      <svg
+        id="map"
+        viewBox="-132 -60 264 120"
+        aria-label="Live track positions"
+      ></svg>
+      <div id="controls">
+        <div class="row" style="margin-bottom: 10px">
+          <strong>Live tuning</strong
+          ><label
+            ><input id="linked" type="checkbox" checked />Link robots</label
+          >
+        </div>
+        <div id="sliders"></div>
+        <small id="hint"></small>
+      </div>
+    </section>
+    <aside>
+      <h2>Timing & telemetry</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Controller</th>
+            <th>● Python</th>
+            <th>◆ C++</th>
+          </tr>
+        </thead>
+        <tbody id="metrics"></tbody>
+      </table>
+    </aside>
+  </main>
+  <div id="changes"></div>
+  <div id="charts"></div>
+  <div class="row" style="margin-top: 20px">
+    <h2>Lap splits</h2>
+    <small>Simulation seconds · lower is faster</small>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Lap</th>
+        <th>● Python</th>
+        <th>◆ C++</th>
+        <th>Python − C++</th>
+      </tr>
+    </thead>
+    <tbody id="splits"></tbody>
+  </table>
+  <footer>
+    <span id="note">Controller processes · 100% CPU per logical core</span
+    ><button id="csv">Export CSV</button><button id="json">Export JSON</button
+    ><button id="full">Fullscreen</button>
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      langs = ["python", "cpp"],
+      colors = ["#005abb", "#c04315"];
+    let course,
+      state,
+      historyId = "",
+      lastKey = "",
+      offline = false;
+    const fmt = (x, n = 2) => (Number.isFinite(x) ? x.toFixed(n) : "—");
+    async function get(path) {
+      let res = await fetch("/" + path);
+      if (!res.ok) throw Error(path);
+      return res.json();
+    }
+    async function send(action, body) {
+      try {
+        let r = await fetch("/" + action, {
+          method: "POST",
+          headers: { "X-Lab": "1" },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) throw Error(action);
+        $("archive").value = "";
+        $("msg").textContent = "";
+      } catch {
+        $("msg").textContent = "Command failed. Check the dashboard terminal.";
+      }
+    }
+    for (let id of ["race", "benchmark", "stop"])
+      $(id).onclick = () => send(id);
+    $("full").onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen();
+    function sliders() {
+      $("sliders").replaceChildren();
+      for (const target of $("linked").checked ? ["both"] : langs) {
+        const name =
+          target === "both" ? "" : target === "cpp" ? "C++ " : "Python ";
+        for (const [key, field, title, low, high, initial] of [
+          ["cap", "cap", "Speed · m/s", 14, 90, 0.5],
+          ["lookahead", "lookahead_limit", "Look-ahead · m", 20, 72, 0.42],
+        ]) {
+          const label = document.createElement("label");
+          label.innerHTML =
+            "<span>" +
+            name +
+            title +
+            '</span><input type="range"><input type="number">';
+          const [range, number] = label.querySelectorAll("input");
+          const current = () =>
+            state.runs[target === "both" ? "python" : target]?.row?.[field] ??
+            initial;
+          const value = current();
+          let pendingUntil = 0,
+            dragging = false;
+          range.onpointerdown = () => (dragging = true);
+          range.onpointerup = range.onpointercancel = () => (dragging = false);
+          label.sync = () => {
+            if (
+              dragging ||
+              number === document.activeElement ||
+              performance.now() < pendingUntil
+            )
+              return;
+            range.value = number.value = fmt(current());
+          };
+          for (const input of [range, number]) {
+            Object.assign(input, {
+              min: low / 100,
+              max: high / 100,
+              step: 0.01,
+              value: fmt(value),
+              required: true,
+            });
+            input.setAttribute(
+              "aria-label",
+              name + title + (input === range ? " slider" : " value"),
+            );
+            input.oninput = () => {
+              if (input.validity.valid)
+                (input === number ? range : number).value = input.value;
+            };
+            input.onchange = () => {
+              if (!input.reportValidity()) return;
+              pendingUntil = performance.now() + 1000;
+              send("speed", { target, [key]: input.valueAsNumber });
+            };
+            input.onkeydown = (e) => {
+              if (e.key === "Enter") input.blur();
+            };
+          }
+          $("sliders").append(label);
+        }
+      }
+    }
+    $("linked").onchange = () => {
+      sliders();
+      if ($("linked").checked)
+        for (const el of $("sliders").querySelectorAll("input[type=range]"))
+          el.onchange();
+    };
+    function comparison(runs) {
+      let html = "";
+      runs.forEach((run, i) => {
+        const c = run.change;
+        if (!c) return;
+        const changes = c.old
+          .map((v, j) =>
+            v === c.new[j]
+              ? ""
+              : fmt(v) + " → " + fmt(c.new[j]) + (j ? " m" : " m/s"),
+          )
+          .filter(Boolean);
+        const cells = [0, 1, 2].map((j) => {
+          const before = c.before?.[j],
+            after = c.after?.[j],
+            n = j === 0 ? 2 : 1;
+          return (
+            "<td>" +
+            fmt(before, n) +
+            " → " +
+            (c.after ? fmt(after, n) : "…") +
+            "</td>"
+          );
+        });
+        html +=
+          "<tr><td>" +
+          (i ? "C++" : "Python") +
+          " · " +
+          changes.join(", ") +
+          "</td>" +
+          cells.join("") +
+          "</tr>";
+      });
+      $("changes").innerHTML = html
+        ? "<h2>Before → after</h2><small>Three simulation seconds per side. A dash means insufficient samples. Different bends can affect results.</small><table><thead><tr><th>Last change</th><th>Speed · m/s</th><th>RMS · mm</th><th>CPU · %</th></tr></thead><tbody>" +
+          html +
+          "</tbody></table>"
+        : "";
+    }
+    function draw() {
+      const runs = langs.map((k) => state.runs[k] || {}),
+        rows = runs.map((d) => d.row || {});
+      comparison(runs);
+      const active = state.active?.length > 0,
+        practice = active && state.mode == "race" && !historyId;
+      const key = state.id + historyId + active;
+      if (lastKey !== key) {
+        lastKey = key;
+        sliders();
+        refreshHistory();
+      }
+      for (const label of $("sliders").children) label.sync();
+      $("title").textContent = historyId
+        ? "Session review"
+        : state.mode == "race"
+          ? "Side-by-side practice"
+          : state.mode == "benchmark"
+            ? "Scored benchmark"
+            : "Circuit monitor";
+      $("state").textContent = historyId
+        ? "Saved session"
+        : active
+          ? "Live · " +
+            state.active
+              .map((k) => (k === "cpp" ? "C++" : "Python"))
+              .join(" + ")
+          : state.id
+            ? "Session ended"
+            : "Ready";
+      for (let id of ["race", "benchmark"])
+        $(id).disabled = active || !!historyId;
+      $("stop").disabled = !active || !!historyId;
+      $("archive").disabled = active;
+      document
+        .querySelectorAll("#controls input")
+        .forEach((el) => (el.disabled = !practice));
+      $("hint").textContent = practice
+        ? "Release a slider or type a value and press Enter. Wait 3 simulation seconds between changes."
+        : active
+          ? "Scored settings locked. Python runs first, then C++."
+          : "Tuning is available in live practice.";
+      let marks = "";
+      rows.forEach((r, i) => {
+        if (r.x == null) return;
+        let x = 20 * r.x,
+          y = 20 * r.z,
+          offset = i ? 11 : -11;
+        marks +=
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ')" fill="' +
+          colors[i] +
+          '"><path stroke="' +
+          colors[i] +
+          '" stroke-width=".55" d="M0 0V' +
+          offset +
+          '"/><rect x="-7" y="' +
+          (offset - 3) +
+          '" width="14" height="6" rx="1"/><text class="tag" y="' +
+          (offset + 1) +
+          '" text-anchor="middle">' +
+          (i ? "C++" : "PY") +
+          '</text><g stroke="white" stroke-width=".6">' +
+          (i ? '<path d="M0 -3L3 0L0 3L-3 0Z"/>' : '<circle r="2.4"/>') +
+          "</g></g>";
+      });
+      $("markers").innerHTML = marks;
+      const lines = [
+        ["Status", (_, d) => d.status || "Waiting"],
+        ["Lap", (r) => (r.t ? Math.min(3, r.laps + 1) + " / 3" : "—")],
+        ["Sim time · s", (r) => fmt(r.t, 3)],
+        ["Best lap · s", (_, d) => fmt(Math.min(...(d.laps || [])))],
+        ["Distance · m", (r) => fmt(r.progress_m, 1)],
+        ["Cap · m/s", (r) => fmt(r.cap)],
+        ["Look-ahead limit · m", (r) => fmt(r.lookahead_limit)],
+        ["Look-ahead used · m", (r) => fmt(r.lookahead_m)],
+        ["Actual · m/s", (r) => fmt(r.v_true)],
+        ["CPU · %", (r) => fmt(r.cpu_percent, 1)],
+        ["RSS · MB", (r) => fmt(r.rss_mb, 1)],
+        ["Vision · ms", (r) => fmt(r.vision_ms, 1)],
+        ["Confidence", (r) => fmt(r.conf, 3)],
+        ["RMS error · mm", (_, d) => fmt(d.rms, 1)],
+        [
+          "CPU s/m",
+          (r, d) =>
+            fmt(
+              d.cpu_per_m ??
+                (r.progress_m > 0.25 ? r.cpu_s / r.progress_m : null),
+            ),
+        ],
+        ["Score / 100", (_, d) => fmt(d.score, 1)],
+      ];
+      $("metrics").innerHTML = lines
+        .map(
+          ([name, f]) =>
+            "<tr><td>" +
+            name +
+            "</td>" +
+            rows.map((r, i) => "<td>" + f(r, runs[i]) + "</td>").join("") +
+            "</tr>",
+        )
+        .join("");
+      $("splits").innerHTML = [0, 1, 2]
+        .map((i) => {
+          const [a, b] = runs.map((d) => d.laps?.[i]);
+          return (
+            "<tr><td>Lap " +
+            (i + 1) +
+            "</td><td>" +
+            fmt(a, 3) +
+            "</td><td>" +
+            fmt(b, 3) +
+            "</td><td>" +
+            fmt(a - b, 3) +
+            "</td></tr>"
+          );
+        })
+        .join("");
+      $("csv").disabled = $("json").disabled = !state.id;
+      // End-align traces so the second benchmark run is visible from step one.
+      const end = 0,
+        start = -30;
+      $("charts").innerHTML = ["CPU · %", "Resident memory · MB", "Speed · m/s"]
+        .map((name, i) => {
+          const sets = runs.map((d) =>
+            (d.history || [])
+              .map(([t, ...values]) => [t - (d.row?.t || 0), ...values])
+              .filter((p) => p[0] >= start && p[i + 1] != null),
+          );
+          const max = Math.max(
+            i == 2 ? 1 : 100,
+            ...sets.flat().map((p) => p[i + 1]),
+          );
+          return (
+            "<figure><figcaption>" +
+            name +
+            '</figcaption><svg viewBox="0 0 340 112"><g font-size="11" fill="#496171"><text y="16">' +
+            Math.ceil(max) +
+            '</text><text y="90">0</text><text x="32" y="106">' +
+            "−30" +
+            ' s</text><text x="338" text-anchor="end" y="106">' +
+            "latest" +
+            '</text></g><path d="M32 13H338M32 51H338M32 89H338" stroke="#d4e0e5"/>' +
+            sets
+              .map(
+                (a, j) =>
+                  '<polyline stroke="' +
+                  colors[j] +
+                  '" stroke-width="1.8" fill="none" points="' +
+                  a
+                    .map((p) =>
+                      [
+                        32 + (306 * (p[0] - start)) / (end - start),
+                        89 - (76 * p[i + 1]) / max,
+                      ].join(","),
+                    )
+                    .join(" ") +
+                  '"/>',
+              )
+              .join("") +
+            "</svg></figure>"
+          );
+        })
+        .join("");
+    }
+    async function refreshHistory() {
+      let ids = await get("history");
+      $("archive").replaceChildren(
+        new Option("Live session", ""),
+        ...ids.map(
+          (id) => new Option(id.slice(0, 8) + " · " + id.slice(9, 15), id),
+        ),
+      );
+      $("archive").value = historyId;
+    }
+    $("archive").onchange = () => {
+      historyId = $("archive").value;
+      lastKey = "";
+    };
+    async function poll() {
+      try {
+        if (!course) {
+          course = await get("course");
+          $("distance").textContent =
+            fmt(course.course_length_m) + " m / lap · 3 laps";
+          const points = course.points
+            .map(([x, z]) => [x * 20, z * 20].join(","))
+            .join(" ");
+          $("map").innerHTML =
+            '<g stroke-linejoin="round" fill="none">' +
+            [
+              ["#a2b6bf", 14.2],
+              ["#e1e9ee", 13.6],
+              ["#344d5c", 0.85],
+            ]
+              .map(
+                ([c, w]) =>
+                  '<polyline points="' +
+                  points +
+                  '" stroke="' +
+                  c +
+                  '" stroke-width="' +
+                  w +
+                  '"/>',
+              )
+              .join("") +
+            '</g><path d="M-80 -39V-25" stroke="#122937" stroke-width="2" stroke-dasharray="2 1"/><text x="-84" y="-44">Start / finish</text><text x="75" y="2">East bend</text><text x="-92" y="2">West bend</text><g id="markers"/>';
+        }
+        let id = historyId,
+          data = await get(id ? "history/" + id : "state");
+        if (id === historyId) {
+          state = data;
+          draw();
+        }
+        if (offline) $("msg").textContent = "";
+        offline = false;
+      } catch (e) {
+        console.error(e);
+        offline = true;
+        $("msg").textContent = "Connection lost. Showing last readings.";
+      }
+      setTimeout(poll, historyId ? 900 : 250);
+    }
+    for (let type of ["json", "csv"])
+      $(type).onclick = async () => {
+        let text = JSON.stringify(state, null, 2);
+        if (type == "csv") {
+          const response = await fetch("/csv/" + state.id);
+          if (!response.ok) {
+            $("msg").textContent = "Export unavailable";
+            return;
+          }
+          text = await response.text();
+        }
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text]));
+        a.download = "lab-" + state.id + "." + type;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+    poll();
+  </script>
+</html>

@@ -39,6 +39,8 @@ WebotsApi::~WebotsApi() {
   delete robot_;
 }
 
+void WebotsApi::quit(int status) { robot_->simulationQuit(status); }
+
 int WebotsApi::step(int timestep) { return robot_->step(timestep); }
 double WebotsApi::time() const { return robot_->getTime(); }
 std::string WebotsApi::worldPath() const { return robot_->getWorldPath(); }

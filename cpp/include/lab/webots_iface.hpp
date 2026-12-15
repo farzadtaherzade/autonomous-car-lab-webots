@@ -18,6 +18,7 @@ class WebotsApi {
   ~WebotsApi();
 
   int step(int timestep);
+  void quit(int status);
   double time() const;
   std::string worldPath() const;
   int basicTimeStep() const;

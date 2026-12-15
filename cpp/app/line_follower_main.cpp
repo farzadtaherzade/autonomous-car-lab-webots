@@ -374,7 +374,12 @@ int main(int argc, char** argv) {
   nlohmann::json course_json;
   course_file >> course_json;
   const Course course = Course::fromJson(course_json);
-  const bool live_tuning = course_json.value("live_tuning", false);
+  const bool loop = course_json.value("loop", false);
+  int checkpoint = 1;
+  if (loop) params.control.wheel_speed_limit_mps = 0.90;
+  const char* stop_file = std::getenv("LAB_STOP");
+  const char* speed_file = std::getenv("LAB_SPEED");
+  const bool live_tuning = !std::getenv("LAB_SCORED") && course_json.value("live_tuning", false);
   const auto arena = course_json.value("arena_size_m", std::vector<double>{});
   const double limit_x = arena.size() == 2 ? arena[0] / 2 + 0.2 : params.sim.arena_limit_x;
   const double limit_z = arena.size() == 2 ? arena[1] / 2 + 0.2 : params.sim.arena_limit_z;
@@ -573,7 +578,8 @@ int main(int argc, char** argv) {
   const auto started = std::chrono::steady_clock::now();
 #ifdef __linux__
   auto sampled_at = started;
-  auto cpu_start = std::clock();
+  const auto cpu_origin = std::clock();
+  auto cpu_start = cpu_origin;
   std::optional<double> cpu_percent, rss_mb;
   const long page_size = sysconf(_SC_PAGESIZE);
 #endif
@@ -583,6 +589,10 @@ int main(int argc, char** argv) {
       const auto frame_started = std::chrono::steady_clock::now();
       if (api.step(api.basicTimeStep()) == -1) {
         stop_reason = "simulation ended";
+        break;
+      }
+      if (stop_file && (passes >= 3 || fs::exists(stop_file))) {
+        stop_reason = passes >= 3 ? "completed" : "dashboard stopped";
         break;
       }
       if (args.max_steps && step >= args.max_steps) {
@@ -604,6 +614,19 @@ int main(int argc, char** argv) {
         auto& control = params.control;
         const double before_speed = control.speed_max_mps;
         const double before_lookahead = control.lookahead_max_m;
+        if (speed_file && step % 5 == 0) {
+          auto apply = [&](const char* name, double& setting, double low, double high) {
+            const auto path = fs::path(speed_file).parent_path() / name;
+            if (!fs::exists(path)) return;
+            const auto pending = path.string() + ".reading";
+            fs::rename(path, pending);
+            double value;
+            if (std::ifstream(pending) >> value) setting = std::clamp(value, low, high);
+            fs::remove(pending);
+          };
+          apply("speed", control.speed_max_mps, 0.14, 0.90);
+          apply("lookahead", control.lookahead_max_m, 0.20, 0.72);
+        }
         if (fresh('R')) {
           control = initial_control;
         } else {
@@ -688,11 +711,19 @@ int main(int argc, char** argv) {
       progress_total += travelled;
       last_position = position;
       last_time = now;
-      const double progress_s = truth.s + passes * course.length();
+      const double fraction = truth.s / course.length();
+      if (loop && checkpoint < 4 && fraction >= checkpoint / 4.0 && fraction < checkpoint / 4.0 + 0.05)
+        ++checkpoint;
+      else if (loop && checkpoint == 4 && fraction < 0.05) {
+        ++passes;
+        checkpoint = 1;
+      }
+      const double local_s = loop && checkpoint == 1 && fraction > 0.95 ? 0 : truth.s;
+      const double progress_s = local_s + passes * course.length();
 
       const bool finished = truth.s >= course.length() - params.sim.finish_margin_m;
       const bool strayed = std::abs(x) > limit_x || std::abs(z) > limit_z;
-      if ((finished || strayed) && !args.no_reset) {
+      if (!loop && (finished || strayed) && !args.no_reset) {
         passes += finished ? 1 : 0;
         excursions += strayed && !finished ? 1 : 0;
         teleportToStart(api, self, start_xyz, course.startYaw());
@@ -756,6 +787,10 @@ int main(int argc, char** argv) {
         if (page_size > 0 && std::ifstream("/proc/self/statm") >> total >> resident)
           rss_mb = pyRound(resident * page_size / 1e6, 2);
       }
+      row.cpu_s = double(std::clock() - cpu_origin) / CLOCKS_PER_SEC;
+      row.cap = params.control.speed_max_mps;
+      row.lookahead_limit = params.control.lookahead_max_m;
+      row.lookahead_m = command.lookahead_m;
       row.cpu_percent = cpu_percent;
       row.rss_mb = rss_mb;
 #endif
@@ -776,6 +811,7 @@ int main(int argc, char** argv) {
         else usage << "--";
         lines.insert(lines.begin() + 1, usage.str() + " MB");
 #endif
+        if (loop) lines.push_back("Lap " + std::to_string(std::min(3, passes+1)) + "/3");
         hud.show(lines, status != "driving");
       }
       if (params.sim.status_every && step % params.sim.status_every == 0) {
@@ -810,5 +846,6 @@ int main(int argc, char** argv) {
   });
   writeReport(logger.dir(), params.report);
   std::cout << "[line_follower] summary: " << logger.dir().string() << "\n";
+  if (stop_file && stop_reason != "simulation ended") api.quit(exit_code);
   return exit_code;
 }
