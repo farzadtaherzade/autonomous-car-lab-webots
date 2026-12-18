@@ -1,0 +1,29 @@
+#!/bin/bash
+# Sequential tests share the generated world. Close the interactive city before testing.
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
+tools/urban full sign build
+mkdir -p logs/urban
+check() {
+  local scenario=$1 card=$2 seconds=$3 expected=$4 log="logs/urban/$1-$2.log"
+  cpp/build/urban_world "$scenario" "$card"
+  URBAN_TEST_SECONDS=$seconds timeout -k 4 120 webots --batch --mode=fast --no-rendering --stdout --stderr "$PWD/worlds/urban.wbt" >"$log" 2>&1
+  if grep -Eq '^CONTACT|^ERROR|crashed' "$log" || ! grep -Eq "$expected" "$log"; then
+    tail -20 "$log"
+    echo "Failed $scenario $card. See $log" >&2
+    exit 1
+  fi
+  echo "Passed $scenario $card"
+}
+check straight tag 22 'TUNNEL CLEARED'
+check left tag 17 '^turn complete -1.5'
+check right sign 13 '^turn complete 1.5'
+check missing sign 9 '^unreadable: holding'
+check static sign 20 '^obstacle 2'
+check moving sign 28 'TUNNEL CLEARED'
+check pedestrian sign 28 'TUNNEL CLEARED'
+check bay sign 28 '^park complete'
+check parallel sign 27 '^park complete'
+check finish sign 19 'FINISH HOLD COMPLETE'
+check full sign 94 "FINISH HOLD COMPLETE"
+grep -q "TUNNEL CLEARED" logs/urban/full-sign.log

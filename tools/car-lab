@@ -6,6 +6,7 @@ export WEBOTS_HOME="${WEBOTS_HOME:-$HOME/.local/opt/webots-R2027a}"
 track=${LAB_TRACK:-s_curve}
 world=worlds/$track.wbt
 case "${1:-}" in
+  urban) shift; exec tools/urban "$@" ;;
   dashboard|race|benchmark) exec python tools/dashboard.py "$1" ;;
   python) shift ;;
   cpp)
@@ -16,7 +17,7 @@ case "${1:-}" in
     sed 's/controller "line_follower"/controller "line_follower_cpp"/' "worlds/$track.wbt" > "$world"
     ;;
   ""|-*) export LINE_FOLLOWER_ARGS="${LINE_FOLLOWER_ARGS:---viewer --detector classical}" ;;
-  *) echo "Usage: car-lab [python|cpp|dashboard|race|benchmark] [Webots options]" >&2; exit 2 ;;
+  *) echo "Usage: car-lab urban [scenario] [sign|tag] [build] or car-lab [python|cpp|dashboard|race|benchmark] [Webots options]" >&2; exit 2 ;;
 esac
 export LINE_FOLLOWER_ARGS="${LINE_FOLLOWER_ARGS:---detector classical}"
 exec webots --batch --mode=realtime --stdout --stderr "$@" "$PWD/$world"

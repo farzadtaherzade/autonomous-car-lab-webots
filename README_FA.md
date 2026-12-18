@@ -1,5 +1,15 @@
 # آزمایشگاه خودروی خودران — خطیابی در Webots
 
+## تمرین شهری با ربات چهارچرخ ATLAS 30
+
+[فیلم ۳۷ ثانیه‌ای با سرعت ۲٫۴ برابر](docs/media/atlas30/course.mp4) · [راهنمای فارسی و تصاویر](docs/URBAN.md) · [English guide](docs/ATLAS30.md)
+
+[![ورود ربات به تونل](docs/media/atlas30/tunnel.jpg)](docs/media/atlas30/course.mp4)
+
+برای اجرای مسیر کامل از `tools/urban full sign` و برای بررسی ۱۱ سناریو از `tools/test-urban` استفاده کنید.
+
+## خطیاب
+
 [README انگلیسی](README.md) · [راهنمای کامل فارسی](docs/GUIDE_FA.md)
 
 [ساخت C++](docs/CPP_BUILD.md) · [مقایسهٔ Python و C++](docs/CPP_VS_PYTHON.md) · [راهنمای فنی فارسی](docs/DEEP_DIVE_FA.md)

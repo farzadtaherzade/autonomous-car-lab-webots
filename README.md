@@ -1,5 +1,15 @@
 # Autonomous Car Lab — Webots line follower
 
+## ATLAS 30 · C++ urban driving
+
+[Watch the 37-second run (MP4, 2.4×)](docs/media/atlas30/course.mp4) · [Guide and gallery](docs/ATLAS30.md) · [راهنمای فارسی](docs/URBAN.md)
+
+[![ATLAS 30 approaching the tunnel with the camera and controller overlays visible](docs/media/atlas30/tunnel.jpg)](docs/media/atlas30/course.mp4)
+
+Run `tools/urban full sign` to follow the four-wheel robot through intersections, a tunnel and a pedestrian crossing. Try `tools/urban left tag` to change the junction command. Run `tools/test-urban` for the 11 automated scenarios.
+
+## Line follower
+
 [Persian README](README_FA.md) · [Detailed Persian guide](docs/GUIDE_FA.md)
 
 [C++ build](docs/CPP_BUILD.md) · [Python and C++ comparison](docs/CPP_VS_PYTHON.md) · [Persian technical deep dive](docs/DEEP_DIVE_FA.md)

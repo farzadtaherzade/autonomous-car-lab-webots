@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$(realpath "$0")")/.."
+export WEBOTS_HOME="${WEBOTS_HOME:-$HOME/.local/opt/webots-R2027a}"
+case "${1:-full}" in full|straight|left|right|missing|glare|stop|yield|moving|static|pedestrian|parallel|bay|finish) ;; *) echo "Invalid scenario. See docs/URBAN.md" >&2; exit 2 ;; esac
+case "${2:-sign}" in sign|tag) ;; *) echo "Choose sign or tag" >&2; exit 2 ;; esac
+mkdir -p controllers/{urban_cpp,urban_actor} worlds/urban cpp/build
+g++ -std=c++17 -O2 cpp/urban/world.cpp -lcairo -o cpp/build/urban_world
+for pair in drive:urban_cpp actor:urban_actor; do
+ name=${pair#*:}
+ g++ -std=c++17 -O2 "cpp/urban/${pair%:*}.cpp" -I"$WEBOTS_HOME/include/controller/cpp" -I"$WEBOTS_HOME/include/controller/c" -L"$WEBOTS_HOME/lib/controller" -lCppController -lController -o "controllers/$name/$name"
+done
+cpp/build/urban_world "${1:-full}" "${2:-sign}"
+[[ ${3:-} != build ]] || exit 0
+# Separate the two default overlays while preserving custom layouts.
+layout=worlds/.urban.wbproj
+if [[ ! -f $layout ]]; then
+  printf "%s\n" "Webots Project File version R2027a" "renderingDevicePerspectives: ATLAS 30:panel;1;1;0.72;0.02" "renderingDevicePerspectives: ATLAS 30:road;1;0.432927;0;0" > "$layout"
+else
+  sed -i "s/^renderingDevicePerspectives: ATLAS 30:panel;1;1;0;0$/renderingDevicePerspectives: ATLAS 30:panel;1;1;0.72;0.02/" "$layout"
+fi
+exec webots --batch --mode=realtime --stdout --stderr "$PWD/worlds/urban.wbt"
