@@ -1,5 +1,7 @@
 # Autonomous Car Lab — Webots line follower
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 ## ATLAS 30 · C++ urban driving
 
 [Watch the 37-second run (MP4, 2.4×)](docs/media/atlas30/course.mp4) · [Guide and gallery](docs/ATLAS30.md) · [راهنمای فارسی](docs/URBAN.md)
@@ -373,3 +375,11 @@ the original logs will appear as unavailable.
   it sits off the racing line, not because it detects or avoids it.
 - `graphify-out/GRAPH_REPORT.md` is a pre-fix snapshot; rebuild the graph if you
   need an up-to-date knowledge map.
+
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes focused and describe what you changed and how you verified it.
+
+## License
+
+Released under the [MIT License](./LICENSE) © 2026 Farzad Taherzade.
